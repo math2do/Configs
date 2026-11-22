@@ -163,6 +163,22 @@ return {
 			},
 		})
 
+		-- configuration for golang
+		dap.configurations.go = {
+			{
+				type = 'go',
+				name = 'Debug current file',
+				request = 'launch',
+				program = '${file}',
+			},
+			{
+				type = 'go',
+				name = 'Debug package',
+				request = 'launch',
+				program = '${workspaceFolder}',
+			},
+		}
+
 		-- ADDED: Java DAP configuration
 		dap.configurations.java = {
 			{
