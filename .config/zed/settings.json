@@ -1,0 +1,47 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+{
+  "terminal": {
+    "font_size": 16.0,
+    "max_scroll_history_lines": 10000
+  },
+  "preview_tabs": {
+    "enabled": false
+  },
+  "minimap": {
+    "show": "always"
+  },
+  "cursor_blink": true,
+  "buffer_font_fallbacks": [
+    "FiraCode Nerd Font",
+    "BlexMono Nerd Font",
+    "Source Code Pro",
+    "Cascadia Mono light",
+    "Fira Mono",
+    "Consolas"
+  ],
+  "buffer_font_family": "BlexMono Nerd Font Mono",
+  "file_types": {
+    "html": ["*.ejs"],
+    "json": [".stylelintrc", ".postcssrc", ".htmlhintrc", ".eslintrc"],
+    "env": ["*.env", "*.env.local"]
+  },
+  "colorize_brackets": true,
+  "ensure_final_newline_on_save": false,
+  "soft_wrap": "editor_width",
+  "tab_size": 2,
+  "base_keymap": "VSCode",
+  "ui_font_size": 16,
+  "buffer_font_size": 16.0,
+  "theme": {
+    "mode": "system",
+    "light": "One Light",
+    "dark": "One Dark"
+  }
+}

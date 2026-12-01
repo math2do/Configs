@@ -288,7 +288,7 @@
     "fenwick",
     "zipcodes"
   ],
-  "workbench.colorTheme": "Dark Modern",
+  "workbench.colorTheme": "Light Modern",
   "settingsSync.ignoredExtensions": [
     "ms-vscode-remote.remote-containers"
   ],

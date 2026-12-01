@@ -22,6 +22,12 @@ management and `resurrect` for session restoration.
 resurrect is commented out for now, but may be re-enabled in the future to allow for session restoration
 after system restarts or crashes.
 
+- Try using `starship` alternative to oh-my-zsh
+- Try using `herdr` to globally monitor agents
+- Try using `Rex` terminal multiplexer AI friendly
+- Try using `Atuin` command history with AI
+- Try using `superfile` file manager
+
 ## Installing TreeSitters
 
 Not sure if the configuration is working, I added some parser like `tsx`, but didn't get installed
