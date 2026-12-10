@@ -47,12 +47,12 @@ search_mode = "daemon-fuzzy"
 ## which filter mode to use for interactive search
 ## possible values: "global", "host", "session", "session-preload", "directory", "workspace"
 ## consider using search.filters to customize the enablement and order of filter modes
-filter_mode = "global"
+# filter_mode = "global"
 
 ## which filter mode to use when atuin is invoked from a shell up-key binding
 ## the accepted values are identical to those of "filter_mode"
 ## leave unspecified to use same mode set in "filter_mode"
-filter_mode_shell_up_key_binding = "global"
+# filter_mode_shell_up_key_binding = "global"
 
 ## With workspace filtering enabled, Atuin will filter for commands executed
 ## in any directory within a repository tree, Git or Jujutsu (default: true).
@@ -349,7 +349,7 @@ shells = "all"
 
 ## Capture threads into the encrypted record store, and sync them like your history.
 ## `atuin setup --only --threads --daemon` turns this on, with the daemon it needs.
-enabled = true
+# enabled = true
 
 ## Also capture what each tool call was given and returned (commands and their output,
 ## files read and written), with secrets redacted. Off keeps only each tool's name.
