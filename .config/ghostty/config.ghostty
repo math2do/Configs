@@ -19,7 +19,7 @@ background-image-repeat = false
 # font-style = Light
 font-family = BlexMono Nerd Font Mono
 font-size = 13
-font-style = Regular
+font-style = Light
 # Disable ligatures, as they can cause issues with cursor positioning and text selection
 font-feature = -liga,-calt,-dlig
 

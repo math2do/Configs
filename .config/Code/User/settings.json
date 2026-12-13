@@ -312,5 +312,6 @@
     "plaintext": false,
     "markdown": false,
     "scminput": false
-  }
+  },
+  "gitlens.graph.details.location": "auto"
 }
