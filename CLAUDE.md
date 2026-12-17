@@ -20,7 +20,10 @@ stow .
 
 ### Neovim (`.config/nvim/`)
 
-Based on [Kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim). Single entry point at `init.lua` (~1330 lines) with two plugin layers:
+Based on [Kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim). `init.lua` is a small entry point that sets leader/`have_nerd_font` and requires the modules below:
+
+- `lua/config/` — core editor setup: `options.lua`, `keymaps.lua`, `autocmds.lua`, `lazy.lua` (lazy.nvim bootstrap + plugin spec imports; enable/disable kickstart plugins here).
+- `lua/plugins/` — core plugin specs, one concern per file: `lsp.lua` (servers table + mason tools), `conform.lua` (formatters), `completion.lua` (blink.cmp), `telescope.lua`, `treesitter.lua`, `colorscheme.lua`, `which-key.lua`, `editor.lua` (guess-indent, gitsigns signs, todo-comments, mini).
 
 - `lua/kickstart/plugins/` — upstream Kickstart plugins (autopairs, debug, gitsigns, indent_line, lint, neo-tree). Treat as near-upstream; prefer editing `custom/` instead.
 - `lua/custom/plugins/` — local additions. Each file is self-contained and loaded automatically by lazy.nvim. Add new plugins here.

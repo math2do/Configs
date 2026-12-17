@@ -1,0 +1,46 @@
+-- Small editing / UI helpers
+return {
+	-- Detect tabstop and shiftwidth automatically
+	'NMAC427/guess-indent.nvim',
+
+	-- Git signs in the gutter (keymaps: lua/kickstart/plugins/gitsigns.lua)
+	{
+		'lewis6991/gitsigns.nvim',
+		opts = {
+			signs = {
+				add = { text = '+' },
+				change = { text = '~' },
+				delete = { text = '_' },
+				topdelete = { text = '‾' },
+				changedelete = { text = '~' },
+			},
+		},
+	},
+
+	-- Highlight TODO, NOTE, etc. in comments
+	{
+		'folke/todo-comments.nvim',
+		event = 'VimEnter',
+		dependencies = { 'nvim-lua/plenary.nvim' },
+		opts = { signs = false },
+	},
+
+	-- Collection of small independent modules
+	{
+		'echasnovski/mini.nvim',
+		config = function()
+			-- Around/Inside textobjects, e.g. va), yinq, ci'
+			require('mini.ai').setup({ n_lines = 500 })
+
+			-- Surroundings: saiw), sd', sr)'
+			require('mini.surround').setup()
+
+			local statusline = require('mini.statusline')
+			statusline.setup({ use_icons = vim.g.have_nerd_font })
+			---@diagnostic disable-next-line: duplicate-set-field
+			statusline.section_location = function()
+				return '%2l:%-2v'
+			end
+		end,
+	},
+}

@@ -11,6 +11,9 @@ System Crafters' resources. See the following references for more details:
 
 Experiment with Neovim configurations, including plugins and custom settings.
 
+See the full guide (layout, plugins, every keymap, language support, known quirks) in
+[`.config/nvim/README.md`](.config/nvim/README.md).
+
 ## TMUX Configuration
 
 Experiment various tmux session management techniques, including the use of `sesh` for session

@@ -1,9 +1,11 @@
 # Neovim Config Guide
 
-A reference for this Neovim setup: how it's organized, which plugins it loads, and every custom key shortcut.
+A reference for this Neovim setup: how it's organized, which plugins it loads, every custom shortcut, and useful commands.
 
-> **Leader key:** `<Space>` (written as `<leader>` below). Press `<Space>` and wait — **which-key** pops up instantly and shows what comes next.
+> **Leader key:** `<Space>` (written as `<leader>` below). Press `<Space>` and wait: **which-key** shows what comes next.
 > **Find any keymap live:** `<leader>sk` (Telescope keymap search).
+> **Requires:** Neovim 0.11+ (currently running 0.12), a Nerd Font, `git`, `make`, `unzip`, `rg`, `node`/`npm`,
+> and Java 25+ for jdtls (via SDKMAN: `sdk default java 25.0.5.1+2-tem`).
 
 ---
 
@@ -18,7 +20,7 @@ A reference for this Neovim setup: how it's organized, which plugins it loads, a
    - [LSP (code intelligence)](#lsp-code-intelligence)
    - [Diagnostics](#diagnostics)
    - [Completion and Copilot](#completion-and-copilot)
-   - [Text objects and surround](#text-objects-and-surround)
+   - [Text objects, surround and comments](#text-objects-surround-and-comments)
    - [Git](#git)
    - [File explorer (Neo-tree)](#file-explorer-neo-tree)
    - [Terminal and Lazygit](#terminal-and-lazygit)
@@ -26,10 +28,12 @@ A reference for this Neovim setup: how it's organized, which plugins it loads, a
    - [REST client (Kulala)](#rest-client-kulala)
    - [Java only](#java-only)
    - [Tmux navigation](#tmux-navigation)
+   - [Which-key groups](#which-key-groups)
 4. [Plugins](#plugins)
 5. [Language support](#language-support)
 6. [Useful commands](#useful-commands)
-7. [Known quirks](#known-quirks)
+7. [Customizing](#customizing)
+8. [Known quirks](#known-quirks)
 
 ---
 
@@ -37,71 +41,95 @@ A reference for this Neovim setup: how it's organized, which plugins it loads, a
 
 ```text
 ~/.config/nvim/
-├── init.lua                     # Entry point: options, keymaps, core plugins (Kickstart-based)
+├── init.lua                  # Entry point: sets leader + have_nerd_font, then requires config.*
 ├── ftplugin/
-│   └── java.lua                 # Java: jdtls (LSP) + Lombok + debug/test bundles
+│   └── java.lua              # Java: jdtls (LSP) + Lombok + debug/test bundles
 └── lua/
-    ├── kickstart/plugins/       # Near-upstream Kickstart plugins (enabled from init.lua)
+    ├── config/               # Core editor setup (no plugins)
+    │   ├── options.lua       # vim.o / vim.opt settings
+    │   ├── keymaps.lua       # General keymaps
+    │   ├── autocmds.lua      # Autocommands (yank highlight)
+    │   └── lazy.lua          # lazy.nvim bootstrap + which plugin dirs/files are loaded
+    ├── plugins/              # Core plugins, one concern per file (auto-imported)
+    │   ├── colorscheme.lua   # tokyonight + transparency / highlight tweaks
+    │   ├── completion.lua    # blink.cmp + LuaSnip
+    │   ├── conform.lua       # Formatters (on save + <leader>f)
+    │   ├── editor.lua        # guess-indent, gitsigns signs, todo-comments, mini.nvim
+    │   ├── lsp.lua           # LSP servers table, Mason tools, LspAttach keymaps, diagnostics
+    │   ├── telescope.lua     # Fuzzy finder + <leader>s* keymaps
+    │   ├── treesitter.lua    # Parsers / highlighting
+    │   └── which-key.lua     # Key hint popup + group labels
+    ├── kickstart/plugins/    # Near-upstream Kickstart plugins (toggled in config/lazy.lua)
     │   ├── autopairs.lua
-    │   ├── debug.lua            # nvim-dap (Go + Java)
-    │   ├── gitsigns.lua         # Git hunk keymaps
-    │   ├── indent_line.lua      # (disabled)
-    │   ├── lint.lua             # nvim-lint (markdownlint)
-    │   └── neo-tree.lua         # File explorer
-    └── custom/plugins/          # Your own plugins — auto-imported by lazy.nvim
-        ├── alpha.lua            # Start screen
-        ├── coc.lua              # coc.nvim
-        ├── comment.lua          # ts-comments (JS/TS/HTML)
-        ├── copilot.lua          # GitHub Copilot
-        ├── frontend.lua         # Auto-close/rename HTML/JSX tags
-        ├── helm-ls.lua          # Helm filetype support
-        ├── kulala.lua           # REST/HTTP client
-        ├── lualine.lua          # Statusline
-        ├── markdown.lua         # render-markdown
-        ├── noice.lua            # Fancy cmdline/messages UI
-        ├── nvim-tmux-navigator.lua
-        ├── papercolor.lua       # (empty / disabled theme)
-        └── toggleterm.lua       # Floating terminal + lazygit
+    │   ├── debug.lua         # nvim-dap (Go + Java)
+    │   ├── gitsigns.lua      # Git hunk keymaps
+    │   ├── indent_line.lua   # (disabled)
+    │   ├── lint.lua          # nvim-lint (markdownlint)
+    │   └── neo-tree.lua      # File explorer
+    ├── custom/plugins/       # Personal additions (auto-imported)
+    │   ├── alpha.lua         # Start screen
+    │   ├── coc.lua           # coc.nvim
+    │   ├── comment.lua       # ts-comments (JS/TS/HTML)
+    │   ├── copilot.lua       # GitHub Copilot
+    │   ├── frontend.lua      # Auto-close/rename HTML/JSX tags
+    │   ├── helm-ls.lua       # Helm filetype support
+    │   ├── kulala.lua        # REST/HTTP client
+    │   ├── lualine.lua       # Statusline
+    │   ├── markdown.lua      # render-markdown
+    │   ├── noice.lua         # Fancy cmdline/messages UI
+    │   ├── nvim-tmux-navigator.lua
+    │   ├── papercolor.lua    # (empty / disabled theme)
+    │   ├── toggleterm.lua    # Floating terminal + lazygit
+    │   └── init.lua          # (empty placeholder)
+    └── health.lua            # Extra checks for :checkhealth (version, git/make/unzip/rg)
 ```
 
-- **Plugin manager:** [lazy.nvim](https://github.com/folke/lazy.nvim). It bootstraps itself on first launch.
-- **Adding a plugin:** create a new file in `lua/custom/plugins/` that returns a plugin spec.
-  It is picked up automatically via `{ import = 'custom.plugins' }`.
-- **Managed via GNU Stow:** this directory lives in `~/Configs/.config/nvim` and is symlinked
-  to `~/.config/nvim`.
+**Load order:** `init.lua` → `config/options` → `config/keymaps` → `config/autocmds` → `config/lazy`, which loads
+`lua/plugins/*`, then the enabled `kickstart.plugins.*`, then `lua/custom/plugins/*`.
+
+- **Plugin manager:** [lazy.nvim](https://github.com/folke/lazy.nvim). It installs itself on first launch. Versions are pinned in `lazy-lock.json`.
+- **Managed via GNU Stow:** this directory lives in `~/Configs/.config/nvim` and is symlinked to `~/.config/nvim`.
+- **Style:** Lua is formatted with `stylua --quote-style ForceSingle` (tabs), which also runs on save.
 
 ---
 
 ## Editor options
 
+All in `lua/config/options.lua`.
+
 | Setting | Value | Meaning |
 | --- | --- | --- |
-| Line numbers | `number` + `relativenumber` | Absolute number on current line, relative elsewhere |
-| Indentation | 2 spaces (`expandtab`, `shiftwidth=2`, `tabstop=2`) | Tabs become spaces; `guess-indent` adapts per file |
-| Wrapping | `wrap = false` | Long lines scroll horizontally (toggle with `<leader>lw`) |
+| Line numbers | `number` + `relativenumber`, `numberwidth=2` | Absolute number on current line, relative elsewhere |
+| Indentation | 2 spaces (`expandtab`, `shiftwidth/tabstop/softtabstop=2`) | Tabs become spaces; `guess-indent` adapts per file |
+| Wrapping | `wrap=false`, `linebreak`, `breakindent` | Long lines scroll horizontally (toggle with `<leader>lw`) |
 | Clipboard | `unnamedplus` | Yank/paste uses the system clipboard |
-| Search | `ignorecase` + `smartcase`, `hlsearch = false` | Case-insensitive unless you type a capital |
-| Undo | `undofile = true` | Undo history survives closing the file |
-| Swap/backup | disabled | No `.swp` or backup files |
+| Search | `ignorecase` + `smartcase`, `hlsearch`, `incsearch`, `inccommand=split` | Case-insensitive unless a capital is typed; live `:s` preview |
+| Undo | `undofile=true` | Undo history survives closing the file |
+| Swap/backup | `swapfile`, `backup`, `writebackup` all off | No `.swp` or backup files |
 | Scrolling | `scrolloff=4`, `sidescrolloff=8` | Keeps context around the cursor |
+| `whichwrap` | `bs<>[]hl` | `h`/`l`/arrows/backspace move across line boundaries |
 | Splits | `splitright`, `splitbelow` | New splits open right / below |
-| Timeouts | `timeoutlen=300`, `updatetime=250` | Faster key-sequence and CursorHold response |
-| Mouse | enabled | Handy for resizing splits |
+| Timeouts | `timeoutlen=300`, `ttimeoutlen=0`, `updatetime=250` | Faster key sequences and CursorHold |
+| UI | `signcolumn=yes`, `showmode=false`, `showtabline=0`, `pumheight=10`, `cursorline=false` | Statusline shows mode; tab line hidden |
+| Mouse | `a` | Handy for resizing splits |
 | `confirm` | on | `:q` on unsaved changes asks instead of failing |
-| Keywords | `-` is part of a word | `foo-bar` counts as one word for `w`, `*`, etc. |
+| Keywords | `iskeyword += -` | `foo-bar` counts as one word for `w`, `*`, etc. |
 | Comments | `formatoptions -= cro` | No auto comment leader on new lines |
-| End of line | `fixendofline = false` | Files are saved without forcing a trailing newline |
-| Theme | `tokyonight-night`, transparent background | Comments/line numbers set to `#737aa2` |
+| Files | `fileformat=unix`, `fileencoding=utf-8`, `fixendofline=false` | Saved without forcing a trailing newline |
+| Completion | `completeopt=menuone,noselect`, `shortmess += c` | |
+| Theme | `tokyonight-night`, transparent background | Comments / line numbers use `#737aa2`; Telescope & Neo-tree transparent |
 
-**Autocommand:** yanked text is briefly highlighted.
+**Autocommands** (`lua/config/autocmds.lua`): yanked text is briefly highlighted.
 
 ---
 
 ## Key shortcuts
 
-Mode legend: **n** = normal, **i** = insert, **v** = visual, **t** = terminal.
+Mode legend: **n** = normal, **i** = insert, **v** = visual, **t** = terminal, **o** = operator-pending.
 
 ### General editing
+
+`lua/config/keymaps.lua`
 
 | Keys | Mode | Action |
 | --- | --- | --- |
@@ -110,13 +138,13 @@ Mode legend: **n** = normal, **i** = insert, **v** = visual, **t** = terminal.
 | `<A-j>` / `<A-k>` | n, i, v | Move line (or selection) down / up |
 | `<` / `>` | v | Indent left / right and keep selection |
 | `p` | v | Paste over selection **without** overwriting the yank register |
-| `x` | n | Delete char without copying it to a register (see [quirks](#known-quirks)) |
+| `x` | n | Delete char without copying it to a register |
 | `<C-d>` / `<C-u>` | n | Half-page down / up, cursor centered |
 | `n` / `N` | n | Next / previous search match, centered |
 | `<Esc>` | n | Clear search highlight |
 | `<leader>lw` | n | Toggle line wrap |
-| `<leader>f` | n, v | Format buffer (conform.nvim) |
-| Arrow keys | n | **Disabled** — prints "Use h/j/k/l to move!!" |
+| `<leader>f` | n, v, o | Format buffer / selection (conform.nvim) |
+| Arrow keys | n | **Disabled** (prints "Use h/j/k/l to move!!") |
 
 Formatting also runs automatically **on save** (see [Language support](#language-support)).
 
@@ -137,9 +165,11 @@ Formatting also runs automatically **on save** (see [Language support](#language
 | `<leader>tx` | n | Close tab |
 | `<leader>tn` / `<leader>tp` | n | Next / previous tab |
 
-> The tab line is hidden (`showtabline=0`), so tabs are invisible unless you check `:tabs`.
+> The tab line is hidden (`showtabline=0`), so you won't see tabs unless you run `:tabs`.
 
 ### Search with Telescope
+
+`lua/plugins/telescope.lua`
 
 | Keys | Action |
 | --- | --- |
@@ -158,27 +188,30 @@ Formatting also runs automatically **on save** (see [Language support](#language
 | `<leader>sn` | Search files in your Neovim config |
 
 **Inside Telescope:** `<C-/>` (insert) or `?` (normal) shows the picker's own keymaps. `<C-n>`/`<C-p>` move, `<CR>` opens,
-`<C-x>`/`<C-v>` open in horizontal/vertical split.
+`<C-x>`/`<C-v>` open in horizontal/vertical split, `<C-t>` opens in a new tab.
+
+`vim.ui.select` prompts (e.g. code actions) also use a Telescope dropdown (telescope-ui-select).
 
 ### LSP (code intelligence)
 
-Available in any buffer where a language server is attached.
+`lua/plugins/lsp.lua`. These work in any buffer with a language server attached.
 
-| Keys | Action |
-| --- | --- |
-| `grd` | Go to definition (jump back with `<C-t>` or `<C-o>`) |
-| `grD` | Go to declaration (e.g. C header) |
-| `grr` | Find references |
-| `gri` | Go to implementation |
-| `grt` | Go to type definition |
-| `grn` | Rename symbol |
-| `gra` | Code action (n and v) |
-| `gO` | Document symbols |
-| `gW` | Workspace symbols |
-| `K` | Hover documentation (Neovim default) |
-| `<leader>th` | Toggle inlay hints (if the server supports them) |
+| Keys | Mode | Action |
+| --- | --- | --- |
+| `grd` | n | Go to definition (jump back with `<C-t>` or `<C-o>`) |
+| `grD` | n | Go to declaration (e.g. C header) |
+| `grr` | n | Find references |
+| `gri` | n | Go to implementation |
+| `grt` | n | Go to type definition |
+| `grn` | n | Rename symbol |
+| `gra` | n, x | Code action |
+| `gO` | n | Document symbols |
+| `gW` | n | Workspace symbols |
+| `K` | n | Hover documentation (Neovim default) |
+| `<C-s>` | i | Signature help (Neovim default) |
+| `<leader>th` | n | Toggle inlay hints (if the server supports them) |
 
-Hovering the cursor on a symbol highlights its other references in the buffer.
+When the cursor rests on a symbol, its other references in the buffer are highlighted.
 
 ### Diagnostics
 
@@ -189,9 +222,12 @@ Hovering the cursor on a symbol highlights its other references in the buffer.
 | `<leader>q` | Send diagnostics to the location list |
 | `<leader>sd` | Search all diagnostics with Telescope |
 
+Diagnostics are sorted by severity, shown as virtual text, and use Nerd Font signs (󰅚 error, 󰀪 warn, 󰋽 info, 󰌶 hint).
+Only errors are underlined.
+
 ### Completion and Copilot
 
-**blink.cmp** (LSP, paths, snippets, Lua API) — insert mode:
+**blink.cmp** (`lua/plugins/completion.lua`). Sources: LSP, paths, LuaSnip snippets, lazydev (Neovim Lua API). Insert mode:
 
 | Keys | Action |
 | --- | --- |
@@ -201,18 +237,20 @@ Hovering the cursor on a symbol highlights its other references in the buffer.
 | `<C-e>` | Close menu |
 | `<C-k>` | Toggle signature help |
 
-**GitHub Copilot** — insert mode:
+**GitHub Copilot** (`lua/custom/plugins/copilot.lua`). Insert mode:
 
 | Keys | Action |
 | --- | --- |
 | `<Tab>` | Accept full Copilot suggestion (falls back to a normal Tab) |
 | `<C-f>` | Accept next word of the suggestion |
+| `<M-]>` / `<M-[>` | Next / previous suggestion (copilot.vim default) |
+| `<C-]>` | Dismiss suggestion (copilot.vim default) |
 
-Run `:Copilot setup` once to authenticate, `:Copilot status` to check it.
+Run `:Copilot setup` once to authenticate, and `:Copilot status` to check it.
 
-### Text objects and surround
+### Text objects, surround and comments
 
-From **mini.ai** and **mini.surround**:
+From **mini.ai** and **mini.surround** (`lua/plugins/editor.lua`):
 
 | Keys | Example meaning |
 | --- | --- |
@@ -223,23 +261,23 @@ From **mini.ai** and **mini.surround**:
 | `sd'` | **S**urround **d**elete: remove surrounding `'` |
 | `sr)'` | **S**urround **r**eplace: `()` → `''` |
 
-**Autopairs** closes brackets/quotes as you type, and **nvim-ts-autotag** auto-closes/renames HTML & JSX tags.
-Commenting uses Neovim's built-in `gcc` (line) and `gc{motion}` / `gc` (visual), with **ts-comments** fixing comment style in JSX/TSX.
+- **nvim-autopairs** closes brackets/quotes as you type.
+- **nvim-ts-autotag** auto-closes and renames HTML/JSX tags.
+- **Commenting** uses Neovim's built-in `gcc` (line), `gc{motion}`, and `gc` (visual). **ts-comments** picks the right comment style in JSX/TSX.
 
 ### Git
 
-**Gitsigns** (gutter shows `+`, `~`, `_`):
+**Gitsigns** (`lua/kickstart/plugins/gitsigns.lua`). The gutter shows `+` added, `~` changed, `_` deleted.
 
 | Keys | Mode | Action |
 | --- | --- | --- |
-| `]c` / `[c` | n | Next / previous changed hunk |
+| `]c` / `[c` | n | Next / previous changed hunk (works in diff mode too) |
 | `<leader>gp` | n | Preview hunk |
-| `<leader>gs` | n | Stage hunk |
-| `<leader>hs` | v | Stage selected lines |
+| `<leader>gs` | n, v | Stage hunk (or selected lines) |
 | `<leader>gr` | n, v | Reset hunk (or selected lines) |
 | `<leader>gS` | n | Stage whole buffer |
 | `<leader>gR` | n | Reset whole buffer |
-| `<leader>gu` | n | "Undo stage hunk" (see [quirks](#known-quirks)) |
+| `<leader>gu` | n | Toggle-stage hunk (unstages a staged hunk) |
 | `<leader>gb` | n | Blame current line (popup) |
 | `<leader>gd` | n | Diff against index |
 | `<leader>gD` | n | Diff against last commit |
@@ -249,26 +287,31 @@ Commenting uses Neovim's built-in `gcc` (line) and `gc{motion}` / `gc` (visual),
 
 ### File explorer (Neo-tree)
 
+`lua/kickstart/plugins/neo-tree.lua`. The tree opens on the left and is 30 columns wide.
+
 | Keys | Action |
 | --- | --- |
 | `\` | Open Neo-tree and reveal the current file |
 | `\` (inside tree) | Close Neo-tree |
 | `?` (inside tree) | Show all Neo-tree keys |
 
-Common in-tree keys: `<CR>` open, `a` add file (end with `/` for a folder), `d` delete, `r` rename, `c` copy, `m` move, `H` toggle hidden.
-Dotfiles and gitignored files are shown by default.
+Common keys inside the tree: `<CR>` open, `a` add file (end with `/` for a folder), `d` delete, `r` rename, `c` copy, `m` move,
+`H` toggle hidden, `s`/`S` open in vsplit/split. Dotfiles and gitignored files are shown, and git status is enabled.
 
 ### Terminal and Lazygit
+
+`lua/custom/plugins/toggleterm.lua`
 
 | Keys | Mode | Action |
 | --- | --- | --- |
 | `<C-\>` | n, i, v, t | Save current file and toggle a floating terminal |
 | `<Esc><Esc>` | t | Leave terminal mode (back to normal mode) |
-| `<leader>gg` | n | Toggle Lazygit |
+| `<leader>gg` | n | Toggle Lazygit (floating) |
 
 ### Debugging (DAP)
 
-Supports **Go** (delve) and **Java** (java-debug-adapter). The DAP UI opens automatically when a session starts.
+`lua/kickstart/plugins/debug.lua`. Supports **Go** (delve via nvim-dap-go) and **Java** (java-debug-adapter + java-test).
+The DAP UI opens automatically when a session starts and closes when it ends.
 
 | Keys | Action |
 | --- | --- |
@@ -282,11 +325,14 @@ Supports **Go** (delve) and **Java** (java-debug-adapter). The DAP UI opens auto
 | `<leader>dc` | Java: run/debug test class |
 | `<leader>dm` | Java: run/debug nearest test method |
 
-Java debug configurations: **Attach** to `127.0.0.1:5005`, or **Launch** current file (prompts for main class).
+Debug configurations:
+
+- **Go:** *Debug current file*, *Debug package*, plus the nvim-dap-go defaults (e.g. debug test).
+- **Java:** *Attach* to `127.0.0.1:5005`, or *Launch* the current file (it prompts for the main class).
 
 ### REST client (Kulala)
 
-Works in `.http` / `.rest` files. Prefix: `<leader>R`.
+`lua/custom/plugins/kulala.lua`. Works in `.http` / `.rest` files. Prefix: `<leader>R`.
 
 | Keys | Action |
 | --- | --- |
@@ -298,51 +344,70 @@ Press `<leader>R` and wait for which-key to see the rest of Kulala's keys.
 
 ### Java only
 
-Set up in `ftplugin/java.lua` (runs when a `.java` file opens):
+Set up in `ftplugin/java.lua`, which runs when a `.java` file opens:
 
-- Starts **jdtls** with the **Lombok** agent, rooted at the nearest `.git`, `mvnw`, `gradlew`, `pom.xml` or `build.gradle`.
-- Loads debug + test bundles so `<leader>dc` / `<leader>dm` work.
-- `<leader>ai` — code action (e.g. organize imports, generate getters).
+- Starts **jdtls** with the **Lombok** agent. The project root is the nearest `.git`, `mvnw`, `gradlew`, `pom.xml` or `build.gradle` (falls back to cwd).
+  This is the only place jdtls starts: it's excluded from Mason's auto-enable (`manual_servers` in `lua/plugins/lsp.lua`).
+  The current jdtls build needs a **Java 25** runtime (installed via SDKMAN; see [quirks](#known-quirks)).
+- Loads the debug and test bundles from Mason, so `<leader>dc` / `<leader>dm` and DAP work (hot code replace: auto).
+- `<leader>ai` runs a code action (organize imports, generate getters, etc.).
 - Formats with **google-java-format** on save.
 
 ### Tmux navigation
 
-With **vim-tmux-navigator** and the matching config in `~/.tmux.conf`, `<C-h>`, `<C-j>`, `<C-k>`, `<C-l>` move seamlessly
-between Neovim splits **and** tmux panes.
+`lua/custom/plugins/nvim-tmux-navigator.lua`, paired with `vim-tmux-navigator` in `~/.tmux.conf`.
+
+| Keys | Action |
+| --- | --- |
+| `<C-h>` / `<C-j>` / `<C-k>` / `<C-l>` | Move left / down / up / right across Neovim splits **and** tmux panes |
+
+The plugin's default `<C-\>` (go to previous pane) is turned off so it doesn't conflict with the toggleterm terminal.
+
+### Which-key groups
+
+| Prefix | Group |
+| --- | --- |
+| `<leader>s` | Search (Telescope) and `<leader>se` equalize splits |
+| `<leader>t` | Toggles (`th` inlay hints, `tb` blame, `tD` deleted) and tabs (`to`, `tx`, `tn`, `tp`) |
+| `<leader>g` | Git (gitsigns + lazygit) |
+| `<leader>x` | Close (`xb` buffer, `xw` window) |
+| `<leader>d` | Diagnostic float, plus Java test debugging (`dc`, `dm`) |
+| `<leader>R` | REST client (Kulala) |
 
 ---
 
 ## Plugins
 
-### Core (in `init.lua`)
+### Core (`lua/plugins/`)
+
+| Plugin | File | Purpose |
+| --- | --- | --- |
+| `lazy.nvim` | `config/lazy.lua` | Plugin manager (`:Lazy`) |
+| `guess-indent.nvim` | `editor.lua` | Auto-detect indentation per file |
+| `gitsigns.nvim` | `editor.lua` | Git signs in the gutter (keymaps in kickstart) |
+| `todo-comments.nvim` | `editor.lua` | Highlights `TODO`, `NOTE`, `FIX`, `WARN`, `HACK`, `PERF` in comments |
+| `mini.nvim` | `editor.lua` | `mini.ai`, `mini.surround`, `mini.statusline` |
+| `which-key.nvim` | `which-key.lua` | Popup showing available key continuations |
+| `telescope.nvim` (+ fzf-native, ui-select, devicons) | `telescope.lua` | Fuzzy finder for files, grep, LSP, etc. |
+| `nvim-lspconfig` + `mason.nvim` + `mason-lspconfig` + `mason-tool-installer` | `lsp.lua` | Language servers and tools, auto-installed |
+| `fidget.nvim` | `lsp.lua` | LSP progress spinner |
+| `lazydev.nvim` | `lsp.lua` | Lua LSP knows Neovim APIs |
+| `nvim-jdtls` | `lsp.lua` | Java language server integration (used by `ftplugin/java.lua`) |
+| `conform.nvim` | `conform.lua` | Formatting (manual + on save) |
+| `blink.cmp` + `LuaSnip` | `completion.lua` | Autocompletion and snippets |
+| `tokyonight.nvim` | `colorscheme.lua` | Colorscheme (night, transparent) |
+| `nvim-treesitter` | `treesitter.lua` | Syntax highlighting and indentation |
+
+### Kickstart extras (`lua/kickstart/plugins/`, toggled in `config/lazy.lua`)
 
 | Plugin | Purpose |
 | --- | --- |
-| `lazy.nvim` | Plugin manager (`:Lazy`) |
-| `guess-indent.nvim` | Auto-detect indentation per file |
-| `which-key.nvim` | Popup showing available key continuations |
-| `telescope.nvim` (+ fzf-native, ui-select) | Fuzzy finder for files, grep, LSP, etc. |
-| `nvim-lspconfig` + `mason.nvim` + `mason-lspconfig` + `mason-tool-installer` | Language servers, auto-installed |
-| `fidget.nvim` | LSP progress spinner |
-| `lazydev.nvim` | Lua LSP knows Neovim APIs |
-| `nvim-jdtls` | Java language server integration |
-| `conform.nvim` | Formatting (manual + on save) |
-| `blink.cmp` + `LuaSnip` | Autocompletion and snippets |
-| `tokyonight.nvim` | Colorscheme (night, transparent) |
-| `todo-comments.nvim` | Highlights `TODO`, `NOTE`, `FIX`, `WARN` in comments |
-| `mini.nvim` | `mini.ai`, `mini.surround`, `mini.statusline` |
-| `nvim-treesitter` | Syntax highlighting & indentation |
-| `gitsigns.nvim` | Git signs + hunk actions |
-
-### Kickstart extras (`lua/kickstart/plugins/`)
-
-| Plugin | Purpose |
-| --- | --- |
-| `nvim-dap` + `nvim-dap-ui` + `mason-nvim-dap` + `nvim-dap-go` | Debugger |
-| `nvim-lint` | Linting (markdownlint for Markdown) |
-| `nvim-autopairs` | Auto-close brackets/quotes |
-| `neo-tree.nvim` | File explorer |
-| `indent-blankline.nvim` | **Disabled** (commented out in `init.lua`) |
+| `nvim-dap` + `nvim-dap-ui` + `nvim-nio` + `mason-nvim-dap` + `nvim-dap-go` | Debugger |
+| `nvim-lint` | Linting (markdownlint for Markdown, on enter / save / insert-leave) |
+| `nvim-autopairs` | Auto-close brackets and quotes |
+| `neo-tree.nvim` (+ nui, plenary, devicons) | File explorer |
+| `gitsigns.nvim` | Hunk navigation / staging keymaps |
+| `indent-blankline.nvim` | **Disabled** (commented out in `config/lazy.lua`) |
 
 ### Custom (`lua/custom/plugins/`)
 
@@ -356,33 +421,42 @@ between Neovim splits **and** tmux panes.
 | `helm-ls.nvim` | Helm chart support |
 | `kulala.nvim` | HTTP/REST client |
 | `lualine.nvim` | Statusline |
-| `render-markdown.nvim` | Pretty in-buffer Markdown rendering |
+| `render-markdown.nvim` | Renders Markdown in the buffer (no heading / code backgrounds) |
 | `noice.nvim` (+ nui, nvim-notify) | Modern cmdline, messages and notifications |
 | `vim-tmux-navigator` | Seamless tmux/Neovim navigation |
-| `toggleterm.nvim` | Floating terminal + Lazygit |
+| `toggleterm.nvim` | Floating terminal and Lazygit |
 
 ---
 
 ## Language support
 
-| Language | LSP | Formatter (on save) | Debugger |
-| --- | --- | --- | --- |
-| Lua | `lua_ls` | `stylua` (single quotes) | — |
-| Go | `gopls` | `goimports` → `gofmt` | delve |
-| Python | `pyright` (basic type checking) | `black` | — |
-| C / C++ | `clangd` | `clang-format` (Google style, 2-space indent, no column limit) | — |
-| Java | `jdtls` (+ Lombok) | `google-java-format` | java-debug-adapter |
-| JS / TS / JSX / TSX | `ts_ls` (+ `tailwindcss`, `eslint` installed) | `prettierd` / `prettier` (uses `~/Configs/.prettierrc`) | — |
-| HTML / CSS / JSON | — | `prettierd` / `prettier` | — |
-| YAML | `yaml-language-server` | `yamlfmt` | — |
-| Helm | `helm_ls` (yamlls for `templates/**`) | — | — |
-| Markdown | — (linted by `markdownlint`) | `markdownlint` (uses `~/Configs/.markdownlint.json`) | — |
-| Shell | — | `shfmt` | — |
+| Language | LSP | Formatter (on save) | Linter | Debugger |
+| --- | --- | --- | --- | --- |
+| Lua | `lua_ls` (+ lazydev) | `stylua` (single quotes) | — | — |
+| Go | `gopls` | `goimports` → `gofmt` | — | delve |
+| Python | `pyright` (basic type checking, `python3`) | `black` | — | — |
+| C / C++ | `clangd` | `clang-format` (Google style, 2-space indent, no column limit) | — | — |
+| Java | `jdtls` (+ Lombok, via `ftplugin/java.lua`; needs Java 25) | `google-java-format` | — | java-debug-adapter, java-test |
+| JS / TS / JSX / TSX | `ts_ls` (+ `tailwindcss`, `eslint`) | `prettierd` → `prettier` (`~/Configs/.prettierrc`) | eslint (LSP) | — |
+| HTML / CSS / JSON | — | `prettierd` → `prettier` | — | — |
+| YAML | `yamlls` (Ansible schema for `*.yml`/`*.yaml`) | `yamlfmt` | — | — |
+| Helm | `helm_ls` (yamlls with Kubernetes schema for `templates/**`) | — | — | — |
+| Markdown | — | `markdownlint` (`~/Configs/.markdownlint.json`) | `markdownlint` | — |
+| Shell | — | `shfmt` | — | — |
+| HTTP | — (Kulala) | — | — | — |
 
-Everything above is auto-installed by Mason on startup (except `shfmt`, `prettier` and `markdownlint`, which must be on your `PATH`).
+Any filetype not listed falls back to LSP formatting on save.
 
-Treesitter parsers pre-installed: bash, c, diff, html, lua, luadoc, markdown, markdown_inline, query, vim, vimdoc, python, javascript,
-typescript, tsx. Others auto-install when you open the file; if one doesn't, run `:TSInstall <lang>`.
+**How servers are configured:** each entry in the `servers` table is passed to `vim.lsp.config()` and merged over
+nvim-lspconfig's defaults. blink.cmp capabilities are applied to all servers via `vim.lsp.config('*', ...)`, and
+mason-lspconfig calls `vim.lsp.enable()` for every installed server except those in `manual_servers` (`jdtls`).
+
+**Auto-installed by Mason:** every LSP above plus `stylua`, `black`, `goimports`, `prettierd`, `yamlfmt`, `google-java-format`,
+`clang-format`, `delve`, `java-debug-adapter` and `java-test`. You must install `shfmt`, `prettier` and `markdownlint` yourself
+(they need to be on your `PATH`).
+
+**Treesitter parsers** pre-installed: bash, c, diff, html, lua, luadoc, markdown, markdown_inline, query, vim, vimdoc, python,
+javascript, typescript, tsx. Others are meant to auto-install when you open a file; if one doesn't, run `:TSInstall <lang>`.
 
 ---
 
@@ -390,35 +464,61 @@ typescript, tsx. Others auto-install when you open the file; if one doesn't, run
 
 | Command | What it does |
 | --- | --- |
-| `:Lazy` | Plugin manager UI (`U` update, `S` sync, `?` help) |
+| `:Lazy` | Plugin manager UI (`U` update, `S` sync, `X` clean, `?` help) |
 | `:Mason` | Install/update LSPs, formatters, debuggers (`g?` help) |
 | `:LspInfo` / `:checkhealth vim.lsp` | Show attached language servers |
+| `:LspRestart` | Restart language servers for the buffer |
 | `:ConformInfo` | Show which formatters apply to the current buffer |
-| `:checkhealth` | Diagnose config problems |
+| `:checkhealth` | Diagnose config problems (includes the custom checks in `lua/health.lua`) |
 | `:TSInstall <lang>` / `:TSUpdate` | Install / update Treesitter parsers |
 | `:Copilot setup` / `:Copilot status` | Authenticate / check Copilot |
 | `:Telescope colorscheme` | Preview installed colorschemes |
+| `:TodoTelescope` | Search all TODO/NOTE/FIX comments |
+| `:Neotree` | Open the file explorer (`:Neotree git_status`, `:Neotree buffers`) |
 | `:Noice` | Message history |
+| `:ToggleTerm` | Toggle the terminal (same as `<C-\>`) |
 | `:Tutor` | Built-in Vim tutorial |
+
+---
+
+## Customizing
+
+| I want to… | Edit |
+| --- | --- |
+| Change an option | `lua/config/options.lua` |
+| Add / change a general keymap | `lua/config/keymaps.lua` |
+| Add an autocommand | `lua/config/autocmds.lua` |
+| Add a new plugin | New file in `lua/custom/plugins/` that returns a lazy.nvim spec (auto-loaded) |
+| Add a language server | `servers` table in `lua/plugins/lsp.lua` (lspconfig name; auto-installed and enabled) |
+| Add a formatter / Mason tool | `formatters_by_ft` in `lua/plugins/conform.lua` + `tools` list in `lua/plugins/lsp.lua` |
+| Add a linter | `linters_by_ft` in `lua/kickstart/plugins/lint.lua` |
+| Add a Treesitter parser | `ensure_installed` in `lua/plugins/treesitter.lua` (or `:TSInstall <lang>`) |
+| Enable/disable a Kickstart plugin | Comment/uncomment its `require` in `lua/config/lazy.lua` |
+| Change the colorscheme | `lua/plugins/colorscheme.lua` |
+| Add a which-key group label | `spec` in `lua/plugins/which-key.lua` |
+
+After editing, restart Neovim (or run `:Lazy` for plugin changes). Format Lua with `<leader>f` or just save.
 
 ---
 
 ## Known quirks
 
-Things noticed while documenting the config. Each one can be fixed if you want.
-
-1. **`x` mapping has a stray quote** — `init.lua` maps `x` to `"_x"` (note the trailing `"`). After `x`, Neovim waits for a
-   register name, so the **next key you press may be swallowed**. Fix: change it to `'"_x'`.
-2. **Tmux navigator keymaps are malformed** — `nvim-tmux-navigator.lua` maps `'C-h'` instead of `'<C-h>'`. That maps the
-   literal keys `C` `-` `h`, which makes the built-in `C` (change to end of line) pause for `timeoutlen` before acting.
-   Navigation still works because the plugin provides `<C-h/j/k/l>` itself, so those four lines can just be deleted.
-3. **`<leader>gu` doesn't undo** — it's labeled "undo stage hunk" but calls `stage_hunk` again (in recent gitsigns,
-   calling `stage_hunk` on a staged hunk does unstage it, so it behaves like `<leader>gs`).
-4. **Two completion engines** — both `coc.nvim` and `blink.cmp` + native LSP are loaded. They can show duplicate
-   popups or diagnostics. Consider removing `coc.lua` if you don't actively use it.
-5. **Two statuslines** — `mini.statusline` and `lualine` are both set up; lualine wins. You can drop the
-   `mini.statusline` setup in `init.lua`.
-6. **Leader prefix overlaps** — `<leader>h` (horizontal split) is also the which-key "Git Hunk" group; `<leader>d`
-   (diagnostic float) overlaps with `<leader>dc`/`<leader>dm`; `<leader>t` is labeled "Toggle" but also holds tab
-   commands. Overlapping keys fire after a 300 ms pause instead of instantly.
-7. **`<Tab>` differs by mode** — in normal mode it's "next buffer", in insert mode it's "accept Copilot".
+1. **jdtls requires a recent Java runtime.** jdtls runs on whatever `java` is on `PATH`, and the current Mason build
+   (2026-11-20) needs Java 25. This is satisfied by SDKMAN's default `25.0.5.1+2-tem` (`~/.sdkman/candidates/java/current`).
+   If a future `:Mason` update raises the requirement again, jdtls crashes on startup with exit code 13 and
+   `Could not resolve module ... osgi.ee version=NN` in `~/.local/share/nvim/mason/packages/jdtls/configuration/*.log`.
+   Fix it with `sdk install java <version>-tem` + `sdk default java <version>-tem`. Projects can still target older Java
+   versions (Java 21 `21.0.11-tem` is still installed: `sdk use java 21.0.11-tem`).
+2. **Ansible schema applies to all YAML.** `yamlls` validates every `*.yml`/`*.yaml` against the Ansible schema, which can give
+   false errors in Kubernetes, GitHub Actions or Compose files. Narrow the glob in the `yamlls` entry of `lua/plugins/lsp.lua`
+   (e.g. `playbooks/*.yml`) if that gets noisy.
+3. **Two completion engines.** `coc.nvim` and `blink.cmp` + native LSP are both loaded, which can cause duplicate popups or
+   diagnostics. Consider removing `coc.lua` if you don't use it.
+4. **Two statuslines.** `mini.statusline` and `lualine` are both set up, and lualine wins. The `mini.statusline` setup in
+   `lua/plugins/editor.lua` can be removed.
+5. **Leader prefix overlaps.** `<leader>d` (diagnostic float) is also the start of `<leader>dc`/`<leader>dm`, and `<leader>h`,
+   `<leader>v`, `<leader>q` and `<leader>f` are single keys. When a key is both a mapping and a prefix, it fires after a
+   300 ms pause instead of instantly.
+6. **`<Tab>` depends on the mode.** In normal mode it goes to the next buffer; in insert mode it accepts the Copilot suggestion.
+7. **`<leader>ai` is global.** `ftplugin/java.lua` sets it with `nvim_set_keymap`, so after the first Java file opens it
+   also works in other buffers.

@@ -1,0 +1,68 @@
+-- Autoformat (on save and with <leader>f)
+local prettier = { 'prettierd', 'prettier', stop_after_first = true }
+
+return {
+	'stevearc/conform.nvim',
+	event = { 'BufWritePre' },
+	cmd = { 'ConformInfo' },
+	keys = {
+		{
+			'<leader>f',
+			function()
+				require('conform').format({ async = true, lsp_format = 'fallback' })
+			end,
+			mode = '',
+			desc = '[F]ormat buffer',
+		},
+	},
+	opts = {
+		notify_on_error = false,
+		format_on_save = function(bufnr)
+			-- Filetypes to skip on save, e.g. { c = true, cpp = true }
+			local disable_filetypes = {}
+			if disable_filetypes[vim.bo[bufnr].filetype] then
+				return nil
+			end
+			return { timeout_ms = 500, lsp_format = 'fallback' }
+		end,
+		formatters_by_ft = {
+			lua = { 'stylua' },
+			go = { 'goimports', 'gofmt' },
+			cpp = { 'custom_clang_format' },
+			c = { 'custom_clang_format' },
+			markdown = { 'markdownlint' },
+			sh = { 'shfmt' },
+			python = { 'black' },
+			yaml = { 'yamlfmt' },
+			yml = { 'yamlfmt' },
+			java = { 'google-java-format' },
+			javascript = prettier,
+			typescript = prettier,
+			css = prettier,
+			javascriptreact = prettier,
+			typescriptreact = prettier,
+			json = prettier,
+			html = prettier,
+		},
+		formatters = {
+			prettierd = {
+				env = {
+					string.format('PRETTIERD_DEFAULT_CONFIG=%s', vim.fn.expand('~/Configs/.prettierrc')),
+				},
+			},
+			markdownlint = {
+				prepend_args = { '--config', vim.fn.expand('~/Configs/.markdownlint.json') },
+			},
+			stylua = {
+				prepend_args = { '--quote-style', 'ForceSingle' },
+			},
+			custom_clang_format = {
+				command = 'clang-format',
+				args = {
+					'--style={BasedOnStyle: Google, IndentWidth: 2, ColumnLimit: 0, AlignAfterOpenBracket: DontAlign}',
+				},
+				stdin = true,
+			},
+		},
+	},
+}

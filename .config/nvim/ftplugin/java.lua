@@ -35,6 +35,10 @@ local config = {
 		'--jvm-arg=-Xbootclasspath/a:' .. lombok_path,
 	},
 	root_dir = root_dir,
+	-- Same completion capabilities as the other servers (see lua/plugins/lsp.lua)
+	capabilities = vim.F.npcall(function()
+		return require('blink.cmp').get_lsp_capabilities()
+	end),
 	init_options = {
 		bundles = bundles,
 	},
