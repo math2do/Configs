@@ -19,9 +19,48 @@ See the full guide (layout, plugins, every keymap, language support, known quirk
 Experiment various tmux session management techniques, including the use of `sesh` for session
 management and `resurrect` for session restoration.
 
+### Sessions with sesh
+
+[sesh](https://github.com/joshmedeski/sesh) creates / switches tmux sessions from tmux sessions, named
+sessions and zoxide directories. One session per project.
+
+- Config: `.config/sesh/sesh.toml` (stowed to `~/.config/sesh/`).
+- Picker: `.config/sesh/picker.sh` (fzf + `sesh preview`), shared by tmux and zsh.
+- `detach-on-destroy off`: killing a session moves you to another one instead of detaching.
+
+| Keys / command | Where | Action |
+| --- | --- | --- |
+| `prefix T` | tmux | Sesh picker in a popup |
+| `prefix L` | tmux | Last session (`sesh last`, replaces tmux's `switch-client -l`) |
+| `prefix 9` | tmux | Switch to the git-root session (replaces "select window 9") |
+| `Alt-s` | zsh | Sesh picker (inside or outside tmux) |
+| `s` / `s <name\|dir>` | zsh | Picker / connect directly (e.g. `s ~/Projects/go`); named sessions need the full name incl. icon, so use the picker |
+
+Inside the picker:
+
+| Keys | Action |
+| --- | --- |
+| `^a` / `^t` / `^g` / `^x` | Show all / running tmux sessions / named (config) sessions / zoxide dirs |
+| `^f` | Find directories under `~/Projects` (`fdfind`, depth 3) |
+| `^d` | Kill the highlighted session |
+| `Tab` / `S-Tab` | Move down / up |
+
+`sesh.toml` setup:
+
+| Item | Behaviour |
+| --- | --- |
+| Named sessions | ` configs` (`~/Configs`), ` notes` (`~/Notes`), `󰒋 homelab`, `󱂚 ansible` — Nerd Font icon in the name; all open `nvim` |
+| Wildcard `~/Projects/**` | Any project under `~/Projects` opens `nvim` on creation |
+| Other dirs (zoxide) | Plain shell |
+| Preview | `eza` tree (2 levels) of the session dir |
+| Options | `strict_mode`, `separator_aware`, sort: tmux → config → zoxide |
+| Windows | `git` window (`lazygit`) defined, not yet used — add `windows = ['git']` to a session |
+
+Startup commands only run when a session is created, not when re-attaching. See `sesh --help` and the
+[sesh README](https://github.com/joshmedeski/sesh#configuration) for all options.
+
 ## TODO
 
-`sesh` is installed but not yet configured. This tool will be used to manage tmux sessions more efficiently.
 resurrect is commented out for now, but may be re-enabled in the future to allow for session restoration
 after system restarts or crashes.
 

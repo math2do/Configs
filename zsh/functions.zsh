@@ -8,6 +8,26 @@ ai() {
   fi
 }
 
+# sesh (tmux session manager)
+# ------------------------------------------------------------------------------
+# s        -> open the sesh picker
+# s <name> -> connect to a session / dir directly
+s() {
+  if [ $# -eq 0 ]; then
+    ~/.config/sesh/picker.sh --height 60%
+  else
+    sesh connect "$@"
+  fi
+}
+
+# Alt-s -> sesh picker (works outside and inside tmux); bound in scripts.zsh
+sesh-sessions() {
+  zle push-input
+  BUFFER='~/.config/sesh/picker.sh --height 60%'
+  zle accept-line
+}
+zle -N sesh-sessions
+
 # C++23 compile
 # ------------------------------------------------------------------------------
 com() {

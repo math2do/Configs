@@ -55,3 +55,7 @@ bindkey ' ' magic-space
 
 bindkey '^f' autosuggest-accept
 
+# sesh picker (widget defined in functions.zsh)
+bindkey -M viins '\es' sesh-sessions
+bindkey -M vicmd '\es' sesh-sessions
+

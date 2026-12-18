@@ -38,7 +38,7 @@ TreeSitter parsers sometimes need manual installation inside Neovim:
 
 ### ZSH (`zsh/`)
 
-Modular — `aliases.zsh`, `exports.zsh`, `functions.zsh`, `scripts.zsh`. These are sourced by the shell init file via stow symlinks.
+Modular — `aliases.zsh`, `exports.zsh`, `functions.zsh`, `scripts.zsh`. `zsh/` is stow-ignored; `~/.zshrc` (not in repo) sources `~/Configs/zsh/*.zsh` directly. Define functions/widgets in `functions.zsh`; put `bindkey`s in `scripts.zsh` after `set -o vi`.
 
 `exports.zsh` sets paths for Go, Mason (Neovim LSP installer), Python virtualenv, and MANPAGER.
 
@@ -46,7 +46,11 @@ Modular — `aliases.zsh`, `exports.zsh`, `functions.zsh`, `scripts.zsh`. These 
 
 Uses catppuccin theme, tmux-yank, and vim-tmux-navigator. The navigator is paired with `nvim-tmux-navigator.lua` so `<C-h/j/k/l>` moves across both pane types seamlessly.
 
-`sesh` is installed but not yet configured (see README TODO).
+### Sesh (`.config/sesh/`)
+
+`sesh.toml` (named sessions, `~/Projects/**` wildcard opening nvim, preview) and `picker.sh` (fzf picker shared by tmux
+`prefix T` and zsh `Alt-s` / `s`). tmux also binds `prefix L` (`sesh last`), `prefix 9` (`sesh connect --root`) and sets
+`detach-on-destroy off`. Documented in the root `README.md`. Validate with `sesh list -c` (`strict_mode` is on).
 
 ## Working conventions (do these without being asked)
 
@@ -78,6 +82,8 @@ With every plugin / keymap / command change, update all relevant parts:
 
 Also keep this `CLAUDE.md` in sync when the architecture or key plugin list changes.
 
+Non-Neovim changes (tmux, zsh, sesh, …) are documented in the root `README.md`.
+
 ### Lua style
 
 - Tabs for indentation, single quotes (stylua).
@@ -107,5 +113,4 @@ Be concise: summarize what changed per file, show keymap suggestions as a table,
 ## Known issues / TODO
 
 - `resurrect` plugin is commented out — may be re-enabled for session restoration.
-- `sesh` session manager is installed but not configured.
 - New TreeSitter parsers added to config may not auto-install; use `:TSInstall <lang>` manually.

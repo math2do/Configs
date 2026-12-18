@@ -1,0 +1,41 @@
+#:schema https://github.com/joshmedeski/sesh/raw/main/sesh.schema.json
+# sesh config (https://github.com/joshmedeski/sesh)
+# Picker: tmux `prefix T`, zsh `Alt-s` / `s` (see ~/.config/sesh/picker.sh)
+
+strict_mode = true     # error on unknown/misspelled keys
+separator_aware = true # in the picker, space also matches - _ / \
+sort_order = ['tmux', 'config', 'zoxide']
+
+[default_session]
+preview_command = 'eza --all --git --icons --color=always --tree --level=2 --ignore-glob=.git {}'
+
+# Named sessions: always listed in the picker ----------------------------------
+[[session]]
+name = ' configs'
+path = '~/Configs'
+startup_command = 'nvim'
+
+[[session]]
+name = ' notes'
+path = '~/Notes'
+startup_command = 'nvim'
+
+[[session]]
+name = '󰒋 homelab'
+path = '~/Projects/homelab-app'
+startup_command = 'nvim'
+
+[[session]]
+name = '󱂚 ansible'
+path = '~/Projects/ansible-linux-mint'
+startup_command = 'nvim'
+
+# Wildcards: any project opened via zoxide / find ------------------------------
+[[wildcard]]
+pattern = '~/Projects/**'
+startup_command = 'nvim'
+
+# Reusable windows (reference with windows = ['git']) --------------------------
+[[window]]
+name = 'git'
+startup_script = 'lazygit'
