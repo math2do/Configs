@@ -1,5 +1,29 @@
--- Git-related plugins (diffview now, neogit later)
+-- Git-related plugins: diffview + neogit
 return {
+	{
+		'NeogitOrg/neogit',
+		cmd = 'Neogit',
+		keys = {
+			{ '<leader>gn', '<cmd>Neogit<cr>', desc = 'git [n]eogit status' },
+			{ '<leader>gN', '<cmd>Neogit cwd=%:p:h<cr>', desc = 'git [N]eogit (current file repo)' },
+			{ '<leader>gc', '<cmd>Neogit commit<cr>', desc = 'git [c]ommit' },
+			{ '<leader>gl', '<cmd>Neogit log<cr>', desc = 'git [l]og' },
+			{ '<leader>gP', '<cmd>Neogit push<cr>', desc = 'git [P]ush' },
+			{ '<leader>gF', '<cmd>Neogit pull<cr>', desc = 'git pull ([F]etch+merge)' },
+			{ '<leader>gB', '<cmd>Neogit branch<cr>', desc = 'git [B]ranch' },
+		},
+		dependencies = {
+			'nvim-lua/plenary.nvim',
+			'sindrets/diffview.nvim',
+			'nvim-telescope/telescope.nvim',
+		},
+		opts = {
+			integrations = {
+				diffview = true,
+				telescope = true,
+			},
+		},
+	},
 	{
 		'sindrets/diffview.nvim',
 		cmd = {

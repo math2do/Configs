@@ -308,6 +308,32 @@ Common keys inside the tree: `<CR>` open, `a` add file (end with `/` for a folde
 | `<Esc><Esc>` | t | Leave terminal mode (back to normal mode) |
 | `<leader>gg` | n | Toggle Lazygit (floating) |
 
+### Neogit
+
+`lua/custom/plugins/git.lua`. Magit-style git UI, lazy-loaded on `:Neogit` or its keymaps.
+Uses diffview for diffs and Telescope for pickers.
+
+| Keys | Mode | Action |
+| --- | --- | --- |
+| `<leader>gn` | n | Open Neogit status |
+| `<leader>gN` | n | Open Neogit for the repo of the current file |
+| `<leader>gc` | n | Commit popup |
+| `<leader>gl` | n | Log popup |
+| `<leader>gP` | n | Push popup |
+| `<leader>gF` | n | Pull popup |
+| `<leader>gB` | n | Branch popup |
+
+| Command | Action |
+| --- | --- |
+| `:Neogit` | Open the status buffer (tab) |
+| `:Neogit kind=split` / `kind=floating` | Open in a split / float |
+| `:Neogit cwd=%:p:h` | Open for the repo of the current file |
+| `:Neogit commit` / `push` / `pull` / `log` / `branch` | Open a specific popup directly |
+
+Inside the status buffer: `s`/`u` stage/unstage, `S`/`U` stage/unstage all, `x` discard, `<tab>` fold,
+`c` commit, `P` push, `p` pull, `f` fetch, `b` branch, `l` log, `m` merge, `r` rebase, `Z` stash, `d` diff (diffview),
+`q` close, `?` all keys. In the commit message buffer: `<C-c><C-c>` commit, `<C-c><C-k>` abort.
+
 ### Diffview
 
 `lua/custom/plugins/git.lua`. Lazy-loaded on its commands or keymaps.
@@ -393,7 +419,7 @@ The plugin's default `<C-\>` (go to previous pane) is turned off so it doesn't c
 | --- | --- |
 | `<leader>s` | Search (Telescope) and `<leader>se` equalize splits |
 | `<leader>t` | Toggles (`th` inlay hints, `tb` blame, `tD` deleted) and tabs (`to`, `tx`, `tn`, `tp`) |
-| `<leader>g` | Git (gitsigns + lazygit + diffview) |
+| `<leader>g` | Git (gitsigns + lazygit + diffview + neogit) |
 | `<leader>x` | Close (`xb` buffer, `xw` window) |
 | `<leader>d` | Diagnostic float, plus Java test debugging (`dc`, `dm`) |
 | `<leader>R` | REST client (Kulala) |
@@ -450,6 +476,7 @@ The plugin's default `<C-\>` (go to previous pane) is turned off so it doesn't c
 | `vim-tmux-navigator` | Seamless tmux/Neovim navigation |
 | `toggleterm.nvim` | Floating terminal and Lazygit |
 | `diffview.nvim` | Git diff / file history / merge-conflict views (`git.lua`) |
+| `neogit` (+ plenary) | Magit-style git interface, integrates diffview + Telescope (`git.lua`) |
 
 ---
 
@@ -503,6 +530,7 @@ javascript, typescript, tsx. Others are meant to auto-install when you open a fi
 | `:Noice` | Message history |
 | `:ToggleTerm` | Toggle the terminal (same as `<C-\>`) |
 | `:DiffviewOpen` / `:DiffviewFileHistory %` | Git diff view / current file history |
+| `:Neogit` | Git status / staging / commit UI |
 | `:Tutor` | Built-in Vim tutorial |
 
 ---

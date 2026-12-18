@@ -29,7 +29,7 @@ Based on [Kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim). `init.lua
 - `lua/custom/plugins/` — local additions. Each file is self-contained and loaded automatically by lazy.nvim. Add new plugins here.
 - `ftplugin/java.lua` — Java DAP + google-java-format configuration.
 
-Key plugins in `custom/`: `coc.lua` (IntelliSense), `copilot.lua` (GitHub Copilot), `kulala.lua` (REST client), `helm-ls.lua` (Helm LSP), `toggleterm.lua`, `noice.lua`, `lualine.lua`.
+Key plugins in `custom/`: `git.lua` (diffview + neogit), `coc.lua` (IntelliSense), `copilot.lua` (GitHub Copilot), `kulala.lua` (REST client), `helm-ls.lua` (Helm LSP), `toggleterm.lua` (terminal + lazygit), `noice.lua`, `lualine.lua`.
 
 TreeSitter parsers sometimes need manual installation inside Neovim:
 ```
@@ -47,6 +47,62 @@ Modular — `aliases.zsh`, `exports.zsh`, `functions.zsh`, `scripts.zsh`. These 
 Uses catppuccin theme, tmux-yank, and vim-tmux-navigator. The navigator is paired with `nvim-tmux-navigator.lua` so `<C-h/j/k/l>` moves across both pane types seamlessly.
 
 `sesh` is installed but not yet configured (see README TODO).
+
+## Working conventions (do these without being asked)
+
+### Adding / changing Neovim plugins
+
+- Put new plugins in `lua/custom/plugins/`. Group related plugins in one file by concern (e.g. `git.lua` holds
+  diffview + neogit); a file may return a list of specs.
+- Prefer lazy-loading via `cmd`, `keys`, `event` or `ft`. Declare required dependencies explicitly.
+- When a plugin integrates with ones already installed (Telescope, diffview, etc.), enable the integration.
+
+### Keymaps
+
+- **Suggest keymaps first; only add them after the user approves** (unless they explicitly ask to add them).
+- Before suggesting, check for conflicts: `rg "<leader>x" .config/nvim` across `lua/` and `ftplugin/`, including
+  buffer-local maps (gitsigns, LSP) and the which-key groups in `lua/plugins/which-key.lua`.
+- Put plugin keymaps in the lazy spec's `keys = {}` (doubles as a lazy-load trigger).
+- Keep the `<leader>` group convention (`g` git, `s` search, `t` toggle, `x` close, `d` debug, `R` REST) and the
+  `desc` style with the mnemonic letter in brackets, e.g. `'git [l]og'`.
+- Don't change existing keymaps (e.g. `<leader>gg` = Lazygit) unless asked.
+
+### Docs: always update `.config/nvim/README.md`
+
+With every plugin / keymap / command change, update all relevant parts:
+
+- The feature section (file path, how it loads, keymap table `Keys | Mode | Action`, command table, in-buffer keys).
+- The plugin table under **Plugins** (Core / Kickstart extras / Custom).
+- **Useful commands** table for new user-facing commands.
+- **Which-key groups** table when a group's contents change.
+
+Also keep this `CLAUDE.md` in sync when the architecture or key plugin list changes.
+
+### Lua style
+
+- Tabs for indentation, single quotes (stylua).
+- No globals: use `local function` / `local` (avoid `lowercase-global` diagnostics).
+
+### Verify after changes
+
+Run headless checks from `.config/nvim/`:
+
+```bash
+nvim --headless "+Lazy! install" +qa                 # installs new plugins, surfaces errors
+nvim --headless "+<Command>" "+lua print(package.loaded['<mod>'] and 'ok' or 'fail')" +qa
+# list <leader>g maps to confirm keymaps registered / no clashes
+nvim --headless "+lua for _,k in ipairs(vim.api.nvim_get_keymap('n')) do if k.lhs:match('^ g') then print(k.lhs, k.desc) end end" +qa
+```
+
+### Git
+
+- Only commit when asked; after finishing a change, offer to commit.
+- Message style: `nvim: <summary>` (or `zsh:`, `tmux:` …) plus a short bullet body.
+- `.config/nvim/lazy-lock.json` is gitignored. Never push unless asked.
+
+### Responses
+
+Be concise: summarize what changed per file, show keymap suggestions as a table, and note any conflicts or caveats.
 
 ## Known issues / TODO
 
