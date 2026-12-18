@@ -21,9 +21,12 @@ A reference for this Neovim setup: how it's organized, which plugins it loads, e
    - [Diagnostics](#diagnostics)
    - [Completion and Copilot](#completion-and-copilot)
    - [Text objects, surround and comments](#text-objects-surround-and-comments)
+   - [Flash (jump)](#flash-jump)
    - [Git](#git)
    - [File explorer (Neo-tree)](#file-explorer-neo-tree)
    - [Terminal and Lazygit](#terminal-and-lazygit)
+   - [Neogit](#neogit)
+   - [Diffview](#diffview)
    - [Debugging (DAP)](#debugging-dap)
    - [REST client (Kulala)](#rest-client-kulala)
    - [Java only](#java-only)
@@ -257,13 +260,40 @@ From **mini.ai** and **mini.surround** (`lua/plugins/editor.lua`):
 | `va)` | Select **a**round parentheses |
 | `ci'` | Change **i**nside single quotes |
 | `yinq` | Yank inside **n**ext quote |
-| `saiw)` | **S**urround **a**dd: wrap inner word in `()` |
-| `sd'` | **S**urround **d**elete: remove surrounding `'` |
-| `sr)'` | **S**urround **r**eplace: `()` → `''` |
+| `gsaiw)` | **S**urround **a**dd: wrap inner word in `()` (visual: select, then `gsa)`) |
+| `gsd'` | **S**urround **d**elete: remove surrounding `'` |
+| `gsr)'` | **S**urround **r**eplace: `()` → `''` |
+| `gsf` / `gsF` | **S**urround **f**ind to the right / left |
+| `gsh` | **S**urround **h**ighlight |
+
+mini.surround uses the `gs` prefix (not its default `s`) so flash.nvim can use `s`. Add `n` / `l` after the action
+(e.g. `gsdn'`) to target the next / last surrounding.
 
 - **nvim-autopairs** closes brackets/quotes as you type.
 - **nvim-ts-autotag** auto-closes and renames HTML/JSX tags.
 - **Commenting** uses Neovim's built-in `gcc` (line), `gc{motion}`, and `gc` (visual). **ts-comments** picks the right comment style in JSX/TSX.
+
+### Flash (jump)
+
+`lua/custom/plugins/flash.lua`. Loaded on `VeryLazy` (so char mode is active) or on its keymaps.
+
+How a jump works: type a few characters of the target, then press the label shown next to the match. `<Esc>` cancels.
+
+| Keys | Mode | Action |
+| --- | --- | --- |
+| `s` | n, x, o | Jump: type 1–2 chars, press the label (`ds` + label deletes to there) |
+| `S` | n, x, o | Treesitter select: labels the enclosing nodes (function, call, if…), pick one to select / operate on |
+| `r` | o | Remote: act on text elsewhere and come back, e.g. `yr` + label + `iw` yanks that word |
+| `R` | o, x | Treesitter search: search, then pick a node around a match (e.g. `yR`) |
+| `<C-s>` | c | Toggle flash labels while typing a `/` or `?` search |
+| `f` `F` `t` `T` | n, x, o | Char mode: matches highlighted, jumps across lines; labels appear when ambiguous |
+| `;` / `,` | n, x, o | Repeat last `f`/`t` forward / backward (pressing `f` again also repeats) |
+
+Normal-mode `r` (replace char) and `R` (replace mode) are unchanged; the old built-in `s` (substitute char) is
+replaced — use `cl` instead. `<C-s>` in normal mode is still save.
+
+Label colour (`FlashLabel`) is overridden in `lua/plugins/colorscheme.lua` (tokyonight `on_highlights`): soft blue
+background with dark bold text instead of tokyonight's pink + white.
 
 ### Git
 
@@ -423,6 +453,7 @@ The plugin's default `<C-\>` (go to previous pane) is turned off so it doesn't c
 | `<leader>x` | Close (`xb` buffer, `xw` window) |
 | `<leader>d` | Diagnostic float, plus Java test debugging (`dc`, `dm`) |
 | `<leader>R` | REST client (Kulala) |
+| `gs` | Surround (mini.surround: `gsa`, `gsd`, `gsr`, `gsf`, `gsF`, `gsh`) |
 
 ---
 
@@ -477,6 +508,7 @@ The plugin's default `<C-\>` (go to previous pane) is turned off so it doesn't c
 | `toggleterm.nvim` | Floating terminal and Lazygit |
 | `diffview.nvim` | Git diff / file history / merge-conflict views (`git.lua`) |
 | `neogit` (+ plenary) | Magit-style git interface, integrates diffview + Telescope (`git.lua`) |
+| `flash.nvim` | Label-based jumps (`s`, `S`, remote `r`/`R`, enhanced `f`/`t`) |
 
 ---
 

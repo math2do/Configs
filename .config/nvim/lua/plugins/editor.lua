@@ -32,8 +32,17 @@ return {
 			-- Around/Inside textobjects, e.g. va), yinq, ci'
 			require('mini.ai').setup({ n_lines = 500 })
 
-			-- Surroundings: saiw), sd', sr)'
-			require('mini.surround').setup()
+			-- Surroundings: gsaiw), gsd', gsr)'  (on `gs` so flash.nvim can use `s`)
+			require('mini.surround').setup({
+				mappings = {
+					add = 'gsa',
+					delete = 'gsd',
+					find = 'gsf',
+					find_left = 'gsF',
+					highlight = 'gsh',
+					replace = 'gsr',
+				},
+			})
 
 			local statusline = require('mini.statusline')
 			statusline.setup({ use_icons = vim.g.have_nerd_font })

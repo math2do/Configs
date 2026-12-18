@@ -7,6 +7,10 @@ return {
 		require('tokyonight').setup({
 			styles = { comments = { italic = false } },
 			transparent = true,
+			on_highlights = function(hl, c)
+				-- flash.nvim jump labels: soft blue with dark text instead of hot pink + white
+				hl.FlashLabel = { bg = c.blue, fg = c.bg_dark, bold = true }
+			end,
 		})
 		vim.cmd.colorscheme('tokyonight-night')
 

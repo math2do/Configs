@@ -29,7 +29,7 @@ Based on [Kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim). `init.lua
 - `lua/custom/plugins/` — local additions. Each file is self-contained and loaded automatically by lazy.nvim. Add new plugins here.
 - `ftplugin/java.lua` — Java DAP + google-java-format configuration.
 
-Key plugins in `custom/`: `git.lua` (diffview + neogit), `coc.lua` (IntelliSense), `copilot.lua` (GitHub Copilot), `kulala.lua` (REST client), `helm-ls.lua` (Helm LSP), `toggleterm.lua` (terminal + lazygit), `noice.lua`, `lualine.lua`.
+Key plugins in `custom/`: `git.lua` (diffview + neogit), `flash.lua` (owns `s`/`S`; mini.surround moved to `gs*` in `editor.lua`), `coc.lua` (IntelliSense), `copilot.lua` (GitHub Copilot), `kulala.lua` (REST client), `helm-ls.lua` (Helm LSP), `toggleterm.lua` (terminal + lazygit), `noice.lua`, `lualine.lua`.
 
 TreeSitter parsers sometimes need manual installation inside Neovim:
 ```
