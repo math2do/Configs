@@ -308,6 +308,30 @@ Common keys inside the tree: `<CR>` open, `a` add file (end with `/` for a folde
 | `<Esc><Esc>` | t | Leave terminal mode (back to normal mode) |
 | `<leader>gg` | n | Toggle Lazygit (floating) |
 
+### Diffview
+
+`lua/custom/plugins/git.lua`. Lazy-loaded on its commands or keymaps.
+
+| Keys | Mode | Action |
+| --- | --- | --- |
+| `<leader>gv` | n | Toggle diffview (open working-tree diff / close) |
+| `<leader>gh` | n | History of the current file |
+| `<leader>gh` | v | History of the selected lines |
+| `<leader>gH` | n | History of the whole repo |
+| `<leader>gm` | n | Review current branch vs `origin/main` (`origin/main...HEAD`) |
+
+| Command | Action |
+| --- | --- |
+| `:DiffviewOpen` | Diff working tree against index (all changed files) |
+| `:DiffviewOpen HEAD~2` / `:DiffviewOpen main...HEAD` | Diff against a rev / review a branch |
+| `:DiffviewFileHistory %` | History of the current file |
+| `:DiffviewFileHistory` | History of the whole repo |
+| `:DiffviewClose` | Close the diff tab |
+| `:DiffviewToggleFiles` | Toggle the file panel |
+
+Inside the view: `<tab>`/`<s-tab>` next/prev file, `-` stage/unstage, `S` stage all, `X` restore file, `g?` help.
+In merge conflicts: `[x`/`]x` prev/next conflict, `<leader>co`/`<leader>ct`/`<leader>cb`/`<leader>ca` choose ours/theirs/base/all.
+
 ### Debugging (DAP)
 
 `lua/kickstart/plugins/debug.lua`. Supports **Go** (delve via nvim-dap-go) and **Java** (java-debug-adapter + java-test).
@@ -369,7 +393,7 @@ The plugin's default `<C-\>` (go to previous pane) is turned off so it doesn't c
 | --- | --- |
 | `<leader>s` | Search (Telescope) and `<leader>se` equalize splits |
 | `<leader>t` | Toggles (`th` inlay hints, `tb` blame, `tD` deleted) and tabs (`to`, `tx`, `tn`, `tp`) |
-| `<leader>g` | Git (gitsigns + lazygit) |
+| `<leader>g` | Git (gitsigns + lazygit + diffview) |
 | `<leader>x` | Close (`xb` buffer, `xw` window) |
 | `<leader>d` | Diagnostic float, plus Java test debugging (`dc`, `dm`) |
 | `<leader>R` | REST client (Kulala) |
@@ -425,6 +449,7 @@ The plugin's default `<C-\>` (go to previous pane) is turned off so it doesn't c
 | `noice.nvim` (+ nui, nvim-notify) | Modern cmdline, messages and notifications |
 | `vim-tmux-navigator` | Seamless tmux/Neovim navigation |
 | `toggleterm.nvim` | Floating terminal and Lazygit |
+| `diffview.nvim` | Git diff / file history / merge-conflict views (`git.lua`) |
 
 ---
 
@@ -477,6 +502,7 @@ javascript, typescript, tsx. Others are meant to auto-install when you open a fi
 | `:Neotree` | Open the file explorer (`:Neotree git_status`, `:Neotree buffers`) |
 | `:Noice` | Message history |
 | `:ToggleTerm` | Toggle the terminal (same as `<C-\>`) |
+| `:DiffviewOpen` / `:DiffviewFileHistory %` | Git diff view / current file history |
 | `:Tutor` | Built-in Vim tutorial |
 
 ---

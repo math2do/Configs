@@ -36,12 +36,12 @@ return {
 
 		-- lazygit terminal
 		local lazygit = Terminal:new({ cmd = 'lazygit', hidden = true, direction = 'float' })
-		function _lazygit_toggle()
+		local function lazygit_toggle()
 			if vim.bo.buftype == '' then
 				vim.cmd('write')
 			end
 			lazygit:toggle()
 		end
-		vim.keymap.set('n', '<leader>gg', _lazygit_toggle, { desc = 'Toggle Lazygit' })
+		vim.keymap.set('n', '<leader>gg', lazygit_toggle, { desc = 'Toggle Lazygit' })
 	end,
 }
