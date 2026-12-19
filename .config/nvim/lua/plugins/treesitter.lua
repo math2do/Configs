@@ -5,7 +5,8 @@
 --   * parsers are installed with `require('nvim-treesitter').install()` (async, no-op if present)
 --   * highlighting is started per buffer with `vim.treesitter.start()` (FileType autocmd below)
 --   * parsers for other filetypes are installed on demand the first time such a file is opened
--- Indentation (experimental on main) and folding are not enabled.
+--   * folds use treesitter (foldexpr) in every window showing a buffer with highlighting
+-- Indentation (experimental on main) is not enabled.
 local parsers = {
 	'bash',
 	'c',
@@ -49,16 +50,44 @@ return {
 		local ts = require('nvim-treesitter')
 		ts.install(parsers)
 
-		-- Start treesitter highlighting for a buffer; return false if no parser is available
+		-- Treesitter folds for every window showing `buf`. Skips diff windows (Diffview, :diffthis),
+		-- which rely on foldmethod=diff to hide unchanged lines.
+		local function set_folds(buf)
+			for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+				if not vim.wo[win].diff then
+					vim.wo[win][0].foldmethod = 'expr'
+					vim.wo[win][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+				end
+			end
+		end
+
+		-- Start treesitter highlighting (+ folds) for a buffer; return false if no parser is available
 		local function start(buf, lang)
 			if not vim.api.nvim_buf_is_valid(buf) then
 				return false
 			end
-			return pcall(vim.treesitter.start, buf, lang)
+			if not pcall(vim.treesitter.start, buf, lang) then
+				return false
+			end
+			set_folds(buf)
+			return true
 		end
 
+		local group = vim.api.nvim_create_augroup('treesitter-start', { clear = true })
+
+		-- Buffer shown in a (new) window after highlighting started, e.g. :b, :split, background loads
+		vim.api.nvim_create_autocmd('BufWinEnter', {
+			group = group,
+			desc = 'Treesitter folds for buffers with treesitter highlighting',
+			callback = function(args)
+				if vim.treesitter.highlighter.active[args.buf] then
+					set_folds(args.buf)
+				end
+			end,
+		})
+
 		vim.api.nvim_create_autocmd('FileType', {
-			group = vim.api.nvim_create_augroup('treesitter-start', { clear = true }),
+			group = group,
 			desc = 'Start treesitter highlighting (install missing parser on demand)',
 			callback = function(args)
 				local lang = vim.treesitter.language.get_lang(args.match)

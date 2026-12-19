@@ -34,7 +34,8 @@ Key plugins in `custom/`: `git.lua` (diffview + neogit), `flash.lua` (owns `s`/`
 nvim-treesitter is on the **`main` branch** (rewrite): `setup()` only takes `install_dir`; old options (`highlight`,
 `ensure_installed`, `auto_install`, `indent`) are silently ignored. `lua/plugins/treesitter.lua` installs the `parsers`
 list via `require('nvim-treesitter').install()` and a `FileType` autocmd calls `vim.treesitter.start()`, installing
-missing parsers on demand. Indent/folding are not enabled yet.
+missing parsers on demand; it also sets treesitter `foldexpr` per window (skipping diff windows). Fold defaults
+(`foldlevel=99`, `foldtext=''`) are in `options.lua`. Treesitter indent is not enabled.
 
 ### ZSH (`zsh/`)
 
@@ -113,4 +114,3 @@ Be concise: summarize what changed per file, show keymap suggestions as a table,
 ## Known issues / TODO
 
 - `resurrect` plugin is commented out — may be re-enabled for session restoration.
-- Treesitter folding not configured yet (planned).

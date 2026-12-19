@@ -60,6 +60,14 @@ o.fileformat = 'unix'
 opt.fixendofline = false
 opt.endofline = false
 
+-- Folding (folds come from treesitter, set per window in lua/plugins/treesitter.lua;
+-- filetypes without a parser keep foldmethod=manual)
+o.foldlevel = 99 -- open files fully unfolded; fold on demand with za / zc / zM
+o.foldlevelstart = 99
+o.foldtext = '' -- closed fold shows its first line with syntax colours
+opt.fillchars:append({ fold = ' ' }) -- no dots after a closed fold
+o.foldcolumn = '0' -- no fold column (keeps the gutter clean)
+
 -- Timing
 o.updatetime = 250
 o.timeoutlen = 300

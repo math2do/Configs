@@ -32,6 +32,7 @@ A reference for this Neovim setup: how it's organized, which plugins it loads, e
    - [Java only](#java-only)
    - [Helm only](#helm-only)
    - [Tmux navigation](#tmux-navigation)
+   - [Folding](#folding)
    - [Which-key groups](#which-key-groups)
 4. [Plugins](#plugins)
 5. [Language support](#language-support)
@@ -113,6 +114,7 @@ All in `lua/config/options.lua`.
 | Scrolling | `scrolloff=4`, `sidescrolloff=8` | Keeps context around the cursor |
 | `whichwrap` | `bs<>[]hl` | `h`/`l`/arrows/backspace move across line boundaries |
 | Splits | `splitright`, `splitbelow` | New splits open right / below |
+| Folding | Treesitter `foldexpr` (per window), `foldlevel(start)=99`, `foldtext=''`, `fillchars fold:' '`, `foldcolumn=0` | Files open unfolded; closed folds show their highlighted first line. See [Folding](#folding) |
 | Timeouts | `timeoutlen=300`, `ttimeoutlen=0`, `updatetime=250` | Faster key sequences and CursorHold |
 | UI | `signcolumn=yes`, `showmode=false`, `showtabline=0`, `pumheight=10`, `cursorline=false` | Statusline shows mode; tab line hidden |
 | Mouse | `a` | Handy for resizing splits |
@@ -459,6 +461,23 @@ old-revision side of Diffview (`diffview://…`), so those get highlighting but 
 
 The plugin's default `<C-\>` (go to previous pane) is turned off so it doesn't conflict with the toggleterm terminal.
 
+### Folding
+
+Folds come from Treesitter (`vim.treesitter.foldexpr()`, set in `lua/plugins/treesitter.lua` for every window whose buffer has
+Treesitter highlighting): functions, blocks, YAML maps, Helm `{{ if }}`/`{{ range }}` blocks, etc. Files open fully unfolded.
+Filetypes without a parser keep `foldmethod=manual` (`zf{motion}` creates a fold). Diff windows (Diffview, `:diffthis`) keep
+their own diff folds that hide unchanged lines.
+
+| Keys | Action |
+| --- | --- |
+| `za` | Toggle the fold under the cursor |
+| `zc` / `zo` | Close / open fold |
+| `zC` / `zO` | Close / open recursively |
+| `zM` / `zR` | Close / open all folds in the file |
+| `zj` / `zk` | Move to next / previous fold |
+| `[z` / `]z` | Start / end of the current fold |
+| `zf{motion}` | Create a manual fold (only in `manual` buffers) |
+
 ### Which-key groups
 
 | Prefix | Group |
@@ -559,7 +578,8 @@ mason-lspconfig calls `vim.lsp.enable()` for every installed server except those
 parser. Pre-installed parsers: bash, c, cpp, css, diff, dockerfile, git_rebase, gitcommit, go, gomod, gosum, gotmpl, helm, html,
 java, javascript, json, lua, luadoc, make, markdown, markdown_inline, python, query, regex, toml, tsx, typescript, vim, vimdoc,
 yaml. Any other supported language is installed automatically the first time you open such a file (highlighting starts once
-it's compiled). Helm templates use the `helm` parser with YAML injected. Treesitter indentation and folding are not enabled.
+it's compiled). Helm templates use the `helm` parser with YAML injected. Folds also come from Treesitter (see [Folding](#folding));
+Treesitter indentation is not enabled.
 
 ---
 
