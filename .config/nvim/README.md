@@ -30,6 +30,7 @@ A reference for this Neovim setup: how it's organized, which plugins it loads, e
    - [Debugging (DAP)](#debugging-dap)
    - [REST client (Kulala)](#rest-client-kulala)
    - [Java only](#java-only)
+   - [Helm only](#helm-only)
    - [Tmux navigation](#tmux-navigation)
    - [Which-key groups](#which-key-groups)
 4. [Plugins](#plugins)
@@ -60,7 +61,7 @@ A reference for this Neovim setup: how it's organized, which plugins it loads, e
     │   ├── editor.lua        # guess-indent, gitsigns signs, todo-comments, mini.nvim
     │   ├── lsp.lua           # LSP servers table, Mason tools, LspAttach keymaps, diagnostics
     │   ├── telescope.lua     # Fuzzy finder + <leader>s* keymaps
-    │   ├── treesitter.lua    # Parsers / highlighting
+    │   ├── treesitter.lua    # Parsers / highlighting (main branch)
     │   └── which-key.lua     # Key hint popup + group labels
     ├── kickstart/plugins/    # Near-upstream Kickstart plugins (toggled in config/lazy.lua)
     │   ├── autopairs.lua
@@ -433,6 +434,21 @@ Set up in `ftplugin/java.lua`, which runs when a `.java` file opens:
 - `<leader>ai` runs a code action (organize imports, generate getters, etc.).
 - Formats with **google-java-format** on save.
 
+### Helm only
+
+`lua/custom/plugins/helm-ls.lua` (helm-ls.nvim), active in Helm templates (`ft=helm`). The `helm_ls` server provides LSP features.
+
+| Keys | Mode | Action |
+| --- | --- | --- |
+| `<leader>tv` | n | Toggle values preview: show `{{ .Values.x }}` as its current value (real code reappears on the cursor line) |
+| `%` | n | Jump between matching `{{ if }}` / `{{ else }}` / `{{ end }}` (falls back to normal `%`) |
+
+Values preview is **off by default** (`conceal_templates.enabled = false`). Also on: `indent`/`nindent` hints on the cursor
+line and highlighting of the current `if`/`range`/`with` block.
+
+`helm_ls` only attaches to real files (custom `root_dir` in `lua/plugins/lsp.lua`): it crashes on virtual buffers like the
+old-revision side of Diffview (`diffview://…`), so those get highlighting but no LSP.
+
 ### Tmux navigation
 
 `lua/custom/plugins/nvim-tmux-navigator.lua`, paired with `vim-tmux-navigator` in `~/.tmux.conf`.
@@ -448,7 +464,7 @@ The plugin's default `<C-\>` (go to previous pane) is turned off so it doesn't c
 | Prefix | Group |
 | --- | --- |
 | `<leader>s` | Search (Telescope) and `<leader>se` equalize splits |
-| `<leader>t` | Toggles (`th` inlay hints, `tb` blame, `tD` deleted) and tabs (`to`, `tx`, `tn`, `tp`) |
+| `<leader>t` | Toggles (`th` inlay hints, `tb` blame, `tD` deleted, `tv` helm values preview) and tabs (`to`, `tx`, `tn`, `tp`) |
 | `<leader>g` | Git (gitsigns + lazygit + diffview + neogit) |
 | `<leader>x` | Close (`xb` buffer, `xw` window) |
 | `<leader>d` | Diagnostic float, plus Java test debugging (`dc`, `dm`) |
@@ -477,7 +493,7 @@ The plugin's default `<C-\>` (go to previous pane) is turned off so it doesn't c
 | `conform.nvim` | `conform.lua` | Formatting (manual + on save) |
 | `blink.cmp` + `LuaSnip` | `completion.lua` | Autocompletion and snippets |
 | `tokyonight.nvim` | `colorscheme.lua` | Colorscheme (night, transparent) |
-| `nvim-treesitter` | `treesitter.lua` | Syntax highlighting and indentation |
+| `nvim-treesitter` (`main` branch) | `treesitter.lua` | Parser installs + highlighting (started per buffer via `vim.treesitter.start()`) |
 
 ### Kickstart extras (`lua/kickstart/plugins/`, toggled in `config/lazy.lua`)
 
@@ -499,7 +515,7 @@ The plugin's default `<C-\>` (go to previous pane) is turned off so it doesn't c
 | `copilot.vim` | GitHub Copilot suggestions |
 | `ts-comments.nvim` | Correct comment strings in JS/TS/JSX/HTML |
 | `nvim-ts-autotag` | Auto-close and rename HTML/JSX tags |
-| `helm-ls.nvim` | Helm chart support |
+| `helm-ls.nvim` | Helm extras: values preview (off by default, `<leader>tv`), `indent`/`nindent` hints, block highlight, `%` jumps (highlighting itself comes from the `helm` Treesitter parser) |
 | `kulala.nvim` | HTTP/REST client |
 | `lualine.nvim` | Statusline |
 | `render-markdown.nvim` | Renders Markdown in the buffer (no heading / code backgrounds) |
@@ -539,8 +555,11 @@ mason-lspconfig calls `vim.lsp.enable()` for every installed server except those
 `clang-format`, `delve`, `java-debug-adapter` and `java-test`. You must install `shfmt`, `prettier` and `markdownlint` yourself
 (they need to be on your `PATH`).
 
-**Treesitter parsers** pre-installed: bash, c, diff, html, lua, luadoc, markdown, markdown_inline, query, vim, vimdoc, python,
-javascript, typescript, tsx. Others are meant to auto-install when you open a file; if one doesn't, run `:TSInstall <lang>`.
+**Treesitter** (nvim-treesitter `main` branch, `lua/plugins/treesitter.lua`): highlighting is started for every filetype that has a
+parser. Pre-installed parsers: bash, c, cpp, css, diff, dockerfile, git_rebase, gitcommit, go, gomod, gosum, gotmpl, helm, html,
+java, javascript, json, lua, luadoc, make, markdown, markdown_inline, python, query, regex, toml, tsx, typescript, vim, vimdoc,
+yaml. Any other supported language is installed automatically the first time you open such a file (highlighting starts once
+it's compiled). Helm templates use the `helm` parser with YAML injected. Treesitter indentation and folding are not enabled.
 
 ---
 
@@ -578,7 +597,7 @@ javascript, typescript, tsx. Others are meant to auto-install when you open a fi
 | Add a language server | `servers` table in `lua/plugins/lsp.lua` (lspconfig name; auto-installed and enabled) |
 | Add a formatter / Mason tool | `formatters_by_ft` in `lua/plugins/conform.lua` + `tools` list in `lua/plugins/lsp.lua` |
 | Add a linter | `linters_by_ft` in `lua/kickstart/plugins/lint.lua` |
-| Add a Treesitter parser | `ensure_installed` in `lua/plugins/treesitter.lua` (or `:TSInstall <lang>`) |
+| Add a Treesitter parser | `parsers` list in `lua/plugins/treesitter.lua` (or just open a file of that type / `:TSInstall <lang>`) |
 | Enable/disable a Kickstart plugin | Comment/uncomment its `require` in `lua/config/lazy.lua` |
 | Change the colorscheme | `lua/plugins/colorscheme.lua` |
 | Add a which-key group label | `spec` in `lua/plugins/which-key.lua` |

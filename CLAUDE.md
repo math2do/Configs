@@ -31,10 +31,10 @@ Based on [Kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim). `init.lua
 
 Key plugins in `custom/`: `git.lua` (diffview + neogit), `flash.lua` (owns `s`/`S`; mini.surround moved to `gs*` in `editor.lua`), `coc.lua` (IntelliSense), `copilot.lua` (GitHub Copilot), `kulala.lua` (REST client), `helm-ls.lua` (Helm LSP), `toggleterm.lua` (terminal + lazygit), `noice.lua`, `lualine.lua`.
 
-TreeSitter parsers sometimes need manual installation inside Neovim:
-```
-:TSInstall tsx javascript typescript
-```
+nvim-treesitter is on the **`main` branch** (rewrite): `setup()` only takes `install_dir`; old options (`highlight`,
+`ensure_installed`, `auto_install`, `indent`) are silently ignored. `lua/plugins/treesitter.lua` installs the `parsers`
+list via `require('nvim-treesitter').install()` and a `FileType` autocmd calls `vim.treesitter.start()`, installing
+missing parsers on demand. Indent/folding are not enabled yet.
 
 ### ZSH (`zsh/`)
 
@@ -113,4 +113,4 @@ Be concise: summarize what changed per file, show keymap suggestions as a table,
 ## Known issues / TODO
 
 - `resurrect` plugin is commented out — may be re-enabled for session restoration.
-- New TreeSitter parsers added to config may not auto-install; use `:TSInstall <lang>` manually.
+- Treesitter folding not configured yet (planned).

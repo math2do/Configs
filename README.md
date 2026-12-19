@@ -72,9 +72,6 @@ after system restarts or crashes.
 
 ## Installing TreeSitters
 
-Not sure if the configuration is working, I added some parser like `tsx`, but didn't get installed
-I had to manually install using `:TSInstall tsx` in neovim.
-
-```bash
-:TSInstall tsx javascript typescript
-```
+Fixed: nvim-treesitter is on its `main` branch, which ignored the old `ensure_installed` / `auto_install` / `highlight`
+options. Parsers are now installed from the `parsers` list in `.config/nvim/lua/plugins/treesitter.lua`, and any other
+language is installed automatically the first time a file of that type is opened. `:TSInstall <lang>` still works.

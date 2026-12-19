@@ -20,6 +20,14 @@ local servers = {
 		},
 	},
 	helm_ls = {
+		-- Only attach to real files. helm_ls panics ("only file URIs are supported") on virtual buffers
+		-- such as diffview://, fugitive:// or neogit diffs of old revisions, and the client then quits.
+		root_dir = function(bufnr, on_dir)
+			if vim.api.nvim_buf_get_name(bufnr):match('^%a[%w+.-]*://') then
+				return
+			end
+			on_dir(vim.fs.root(bufnr, { 'Chart.yaml' }))
+		end,
 		settings = {
 			['helm-ls'] = {
 				yamlls = {
