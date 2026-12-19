@@ -557,14 +557,21 @@ their own diff folds that hide unchanged lines.
 | C / C++ | `clangd` | `clang-format` (Google style, 2-space indent, no column limit) | — | — |
 | Java | `jdtls` (+ Lombok, via `ftplugin/java.lua`; needs Java 25) | `google-java-format` | — | java-debug-adapter, java-test |
 | JS / TS / JSX / TSX | `ts_ls` (+ `tailwindcss`, `eslint`) | `prettierd` → `prettier` (`~/Configs/.prettierrc`) | eslint (LSP) | — |
-| HTML / CSS / JSON | — | `prettierd` → `prettier` | — | — |
+| HTML / CSS / JSON / JSONC | — | `prettierd` → `prettier` | — | — |
 | YAML | `yamlls` (schemas auto-picked per file via SchemaStore: Compose, GitHub Actions, Ansible playbook/inventory/tasks/vars, …) | `yamlfmt` | — | — |
 | Helm | `helm_ls` (yamlls with Kubernetes schema for `templates/**`) | — | — | — |
 | Markdown | — | `markdownlint` (`~/Configs/.markdownlint.json`) | `markdownlint` | — |
 | Shell | — | `shfmt` | — | — |
 | HTTP | — (Kulala) | — | — | — |
 
-Any filetype not listed falls back to LSP formatting on save.
+Any filetype not listed falls back to LSP formatting on save. Format-on-save has a 1500 ms limit (prettierd needs time to start
+its daemon on the first save); if a formatter times out or fails, the file is saved unformatted without a message — check
+`~/.local/state/nvim/conform.log` or `:ConformInfo`. JSONC = JSON with comments (`tsconfig.json`, `.eslintrc.json`, `.vscode/*.json`).
+
+**Prettier config:** a project's own config (`.prettierrc*`, `prettier.config.*`, or `"prettier"` in `package.json`, searched
+upward from the file) always wins. Files with no project config use `~/Configs/.prettierrc` (double quotes, `trailingComma: es5`,
+2 spaces, width 80) via prettierd's `PRETTIERD_DEFAULT_CONFIG`. Only prettierd uses this fallback; the plain `prettier`
+fallback (used when prettierd isn't installed) uses Prettier's built-in defaults.
 
 **How servers are configured:** each entry in the `servers` table is passed to `vim.lsp.config()` and merged over
 nvim-lspconfig's defaults. blink.cmp capabilities are applied to all servers via `vim.lsp.config('*', ...)`, and

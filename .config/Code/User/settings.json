@@ -74,17 +74,18 @@
     // prettier config for javascript used by above formatter. These can be ovverriden later
     "prettier.trailingComma": "es5",
     "prettier.tabWidth": 2,
-    "prettier.semi": true,
+    "prettier.semi": true
     // "prettier.singleQuote": true
   },
-"[typescript]": {  // same as above
+  "[typescript]": {
+    // same as above
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.formatOnType": true,
     "editor.formatOnSave": true,
     // prettier config for javascript used by above formatter. These can be ovverriden later
     "prettier.trailingComma": "es5",
     "prettier.tabWidth": 2,
-    "prettier.semi": true,
+    "prettier.semi": true
     // "prettier.singleQuote": true
   },
 
@@ -96,16 +97,16 @@
   "[javascriptreact]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.codeActionsOnSave": {
-      "source.fixAll":"always",
-      "source.organizeImports":"always"
+      "source.fixAll": "always",
+      "source.organizeImports": "always"
     },
     "editor.formatOnSave": true
   },
   "[typescriptreact]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.codeActionsOnSave": {
-      "source.fixAll":"always",
-      "source.organizeImports":"always"
+      "source.fixAll": "always",
+      "source.organizeImports": "always"
     },
     "editor.formatOnSave": true
   },
@@ -113,11 +114,7 @@
   "eslint.enable": true,
   "eslint.lintTask.enable": true,
   "eslint.run": "onType",
-  "eslint.validate": [
-    "javascript",
-    "javascriptreact",
-    "typescriptreact"
-  ],
+  "eslint.validate": ["javascript", "javascriptreact", "typescriptreact"],
   // Autocomplete html tags using built in emmet
   "emmet.showSuggestionsAsSnippets": true,
   "emmet.includeLanguages": {
@@ -135,7 +132,7 @@
     "editor.defaultFormatter": "ms-python.black-formatter",
     "editor.tabSize": 2,
     "editor.formatOnSave": true,
-    "editor.insertSpaces": true,
+    "editor.insertSpaces": true
   },
 
   // Language: GOLANG ================================================
@@ -155,7 +152,7 @@
   // "java.format.settings.url": "https://raw.githubusercontent.com/google/styleguide/gh-pages/eclipse-java-google-style.xml",
   // "java.format.settings.profile": "GoogleStyle",
   "java.compile.nullAnalysis.mode": "automatic",
-    // Collapse imports into wildcard after N classes from same package
+  // Collapse imports into wildcard after N classes from same package
   "java.sources.organizeImports.starThreshold": 5,
   "java.sources.organizeImports.staticStarThreshold": 5,
   "java.autobuild.enabled": true,
@@ -258,7 +255,7 @@
     "java": "javac -d bin src/*.java && java -cp bin Main"
   },
   // OTHERS
-"makefile.configureOnOpen": true,
+  "makefile.configureOnOpen": true,
   "remote.SSH.remotePlatform": {
     "10.80.189.28": "linux",
     "172.16.5.254": "linux",
@@ -270,13 +267,8 @@
   "vim.useSystemClipboard": true,
   "vim.insertModeKeyBindings": [
     {
-      "before": [
-        "j",
-        "j"
-      ],
-      "after": [
-        "<Esc>"
-      ]
+      "before": ["j", "j"],
+      "after": ["<Esc>"]
     }
   ],
   "notebook.editorOptionsCustomizations": {
@@ -284,14 +276,9 @@
     "editor.indentSize": 2,
     "editor.insertSpaces": false
   },
-  "cSpell.userWords": [
-    "fenwick",
-    "zipcodes"
-  ],
+  "cSpell.userWords": ["fenwick", "zipcodes"],
   "workbench.colorTheme": "Light Modern",
-  "settingsSync.ignoredExtensions": [
-    "ms-vscode-remote.remote-containers"
-  ],
+  "settingsSync.ignoredExtensions": ["ms-vscode-remote.remote-containers"],
   "github.copilot.nextEditSuggestions.enabled": true,
   "vs-kubernetes": {
     "vs-kubernetes.minikube-show-information-expiration": "2025-12-15T19:35:14.104Z"
@@ -304,7 +291,7 @@
   ],
   "remote.autoForwardPortsSource": "hybrid",
   "claudeCode.preferredLocation": "panel",
-"chat.viewSessions.orientation": "stacked",
+  "chat.viewSessions.orientation": "stacked",
   "sonarlint.automaticAnalysis": true,
   "terminal.integrated.initialHint": false,
   "github.copilot.enable": {

@@ -23,7 +23,8 @@ return {
 			if disable_filetypes[vim.bo[bufnr].filetype] then
 				return nil
 			end
-			return { timeout_ms = 500, lsp_format = 'fallback' }
+			-- 1500 ms: prettierd needs time to start its daemon on the first save of a session
+			return { timeout_ms = 1500, lsp_format = 'fallback' }
 		end,
 		formatters_by_ft = {
 			lua = { 'stylua' },
@@ -42,12 +43,15 @@ return {
 			javascriptreact = prettier,
 			typescriptreact = prettier,
 			json = prettier,
+			jsonc = prettier, -- tsconfig.json, .eslintrc.json, .vscode/*.json, ...
 			html = prettier,
 		},
 		formatters = {
 			prettierd = {
+				-- Fallback config when the project has no prettier config of its own
+				-- (conform wants a { NAME = value } map, not 'NAME=value' strings)
 				env = {
-					string.format('PRETTIERD_DEFAULT_CONFIG=%s', vim.fn.expand('~/Configs/.prettierrc')),
+					PRETTIERD_DEFAULT_CONFIG = vim.fn.expand('~/Configs/.prettierrc'),
 				},
 			},
 			markdownlint = {
