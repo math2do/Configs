@@ -35,6 +35,6 @@ return {
 		hl('LineNr', { fg = '#737aa2' })
 		hl('LineNrAbove', { fg = '#737aa2' })
 		hl('LineNrBelow', { fg = '#737aa2' })
-		hl('Comment', { fg = '#737aa2', italic = false })
+		hl('Comment', { fg = '#737aa2', italic = true })
 	end,
 }
