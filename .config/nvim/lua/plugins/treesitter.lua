@@ -33,6 +33,7 @@ local parsers = {
 	'python',
 	'query',
 	'regex',
+	'sql', -- also used by cmp-dbee for completion
 	'toml',
 	'tsx',
 	'typescript',

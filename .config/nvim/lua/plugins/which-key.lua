@@ -45,6 +45,7 @@ return {
 			{ '<leader>t', group = '[T]oggle' },
 			{ '<leader>g', group = '[G]it', mode = { 'n', 'v' } },
 			{ 'gs', group = '[S]urround', mode = { 'n', 'x' } },
+			{ '<leader>D', group = '[D]atabase', mode = { 'n', 'v' } },
 		},
 	},
 }

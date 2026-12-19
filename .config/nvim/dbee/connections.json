@@ -1,0 +1,8 @@
+[
+  {
+    "id": "homelab-postgres",
+    "name": "homelab-postgres",
+    "type": "postgres",
+    "url": "postgres://myuser:{{ env `PG_PASSWORD` }}@localhost:5432/practice?sslmode=disable"
+  }
+]

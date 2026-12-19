@@ -31,6 +31,7 @@ A reference for this Neovim setup: how it's organized, which plugins it loads, e
    - [REST client (Kulala)](#rest-client-kulala)
    - [Java only](#java-only)
    - [Helm only](#helm-only)
+   - [Database (nvim-dbee)](#database-nvim-dbee)
    - [Tmux navigation](#tmux-navigation)
    - [Folding](#folding)
    - [Which-key groups](#which-key-groups)
@@ -451,6 +452,49 @@ line and highlighting of the current `if`/`range`/`with` block.
 `helm_ls` only attaches to real files (custom `root_dir` in `lua/plugins/lsp.lua`): it crashes on virtual buffers like the
 old-revision side of Diffview (`diffview://…`), so those get highlighting but no LSP.
 
+### Database (nvim-dbee)
+
+`lua/custom/plugins/sql.lua`. SQL client with its own Go backend (built-in drivers, no `psql` needed), loaded on `:Dbee` or the
+keys below. Completion of schemas, tables, columns, aliases and CTEs in `sql` buffers comes from **cmp-dbee** (through
+`blink.compat`) and uses the live connection.
+
+| Keys | Mode | Action |
+| --- | --- | --- |
+| `<leader>Du` | n | Toggle the dbee UI (drawer, editor, results, call log) |
+| `<leader>Dr` | n | Run the statement under the cursor (the paragraph between blank lines) |
+| `<leader>Dr` | v | Run the selection |
+| `<leader>DR` | n | Run the whole file |
+| `<leader>Dc` | n | Pick the active connection |
+| `<leader>De` | n | Export the current result to a CSV / JSON file |
+
+`<leader>Dr`/`DR` work in any `.sql` buffer. If the dbee UI is closed, results open in a split at the bottom instead of
+taking over the tab.
+
+Inside the dbee UI: drawer `<CR>` sets the active connection / opens items, `o` expand, `r` refresh, `cw` edit, `dd` delete.
+In the editor, `BB` runs the whole scratchpad (or the selection). In results: `L` / `H` next / previous page, `F` / `E` first /
+last page, `yaj` / `yac` yank a row as JSON / CSV, `yaJ` / `yaC` yank all rows. Press `?` in the drawer for all keys.
+
+**Connections** (all sources are merged in the picker and drawer):
+
+| Source | Path | Use |
+| --- | --- | --- |
+| Versioned | `~/.config/nvim/dbee/connections.json` (in this repo) | Shared connections; **no secrets**, use ``{{ env `VAR` }}`` in the URL |
+| Local | `~/.local/state/nvim/dbee/persistence.json` | Connections added from the UI ("add" in the drawer); not in git |
+| Environment | `$DBEE_CONNECTIONS` | Optional JSON list of connections |
+
+**Homelab Postgres:**
+
+1. Export the password before starting Neovim (e.g. in a non-versioned shell file): `export PG_PASSWORD='...'`.
+   URL-encode it if it contains characters like `@`, `:`, `/` or `#`.
+2. Port-forward the service (it's `ClusterIP`): `kubectl port-forward svc/<release>-postgresql 5432:5432 -n <namespace>`.
+3. In a `.sql` file: `<leader>Dc` → `homelab-postgres`, then `<leader>Dr` on a statement.
+
+Without the port-forward you get `dial tcp 127.0.0.1:5432: connect: connection refused` in the result split.
+
+**TODO:**
+- Add Oracle, MongoDB and Redis connections (dbee supports all of them; add entries to `connections.json`).
+- `sqls` language server (via Mason) for SQL formatting / diagnostics; not installed yet.
+
 ### Tmux navigation
 
 `lua/custom/plugins/nvim-tmux-navigator.lua`, paired with `vim-tmux-navigator` in `~/.tmux.conf`.
@@ -488,6 +532,7 @@ their own diff folds that hide unchanged lines.
 | `<leader>x` | Close (`xb` buffer, `xw` window) |
 | `<leader>d` | Diagnostic float, plus Java test debugging (`dc`, `dm`) |
 | `<leader>R` | REST client (Kulala) |
+| `<leader>D` | Database (nvim-dbee: `Du` UI, `Dr`/`DR` run, `Dc` connection, `De` export) |
 | `gs` | Surround (mini.surround: `gsa`, `gsd`, `gsr`, `gsf`, `gsF`, `gsh`) |
 
 ---
@@ -544,6 +589,8 @@ their own diff folds that hide unchanged lines.
 | `diffview.nvim` | Git diff / file history / merge-conflict views (`git.lua`) |
 | `neogit` (+ plenary) | Magit-style git interface, integrates diffview + Telescope (`git.lua`) |
 | `flash.nvim` | Label-based jumps (`s`, `S`, remote `r`/`R`, enhanced `f`/`t`) |
+| `nvim-dbee` (+ nui) | SQL client: run queries, browse results, export (`sql.lua`) |
+| `cmp-dbee` + `blink.compat` | SQL completion from the live database schema in `sql` buffers (`sql.lua`) |
 
 ---
 
@@ -583,7 +630,7 @@ mason-lspconfig calls `vim.lsp.enable()` for every installed server except those
 
 **Treesitter** (nvim-treesitter `main` branch, `lua/plugins/treesitter.lua`): highlighting is started for every filetype that has a
 parser. Pre-installed parsers: bash, c, cpp, css, diff, dockerfile, git_rebase, gitcommit, go, gomod, gosum, gotmpl, helm, html,
-java, javascript, json, lua, luadoc, make, markdown, markdown_inline, python, query, regex, toml, tsx, typescript, vim, vimdoc,
+java, javascript, json, lua, luadoc, make, markdown, markdown_inline, python, query, regex, sql, toml, tsx, typescript, vim, vimdoc,
 yaml. Any other supported language is installed automatically the first time you open such a file (highlighting starts once
 it's compiled). Helm templates use the `helm` parser with YAML injected. Folds also come from Treesitter (see [Folding](#folding));
 Treesitter indentation is not enabled.
@@ -606,6 +653,7 @@ Treesitter indentation is not enabled.
 | `:TodoTelescope` | Search all TODO/NOTE/FIX comments |
 | `:Neotree` | Open the file explorer (`:Neotree git_status`, `:Neotree buffers`) |
 | `:Noice` | Message history |
+| `:Dbee` / `:Dbee toggle` | Open / toggle the database UI (same as `<leader>Du`) |
 | `:ToggleTerm` | Toggle the terminal (same as `<C-\>`) |
 | `:DiffviewOpen` / `:DiffviewFileHistory %` | Git diff view / current file history |
 | `:Neogit` | Git status / staging / commit UI |

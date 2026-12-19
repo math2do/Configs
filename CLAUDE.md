@@ -29,7 +29,8 @@ Based on [Kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim). `init.lua
 - `lua/custom/plugins/` — local additions. Each file is self-contained and loaded automatically by lazy.nvim. Add new plugins here.
 - `ftplugin/java.lua` — Java DAP + google-java-format configuration.
 
-Key plugins in `custom/`: `git.lua` (diffview + neogit), `flash.lua` (owns `s`/`S`; mini.surround moved to `gs*` in `editor.lua`), `coc.lua` (IntelliSense), `copilot.lua` (GitHub Copilot), `kulala.lua` (REST client), `helm-ls.lua` (Helm LSP), `toggleterm.lua` (terminal + lazygit), `noice.lua`, `lualine.lua`.
+Key plugins in `custom/`: `git.lua` (diffview + neogit), `flash.lua` (owns `s`/`S`; mini.surround moved to `gs*` in `editor.lua`), `coc.lua` (IntelliSense), `copilot.lua` (GitHub Copilot), `kulala.lua` (REST client), `helm-ls.lua` (Helm LSP), `toggleterm.lua` (terminal + lazygit), `sql.lua` (nvim-dbee SQL client + cmp-dbee via blink.compat; connections in
+`.config/nvim/dbee/connections.json` with secrets only as ``{{ env `VAR` }}`` templates), `noice.lua`, `lualine.lua`.
 
 nvim-treesitter is on the **`main` branch** (rewrite): `setup()` only takes `install_dir`; old options (`highlight`,
 `ensure_installed`, `auto_install`, `indent`) are silently ignored. `lua/plugins/treesitter.lua` installs the `parsers`
@@ -68,7 +69,7 @@ Uses catppuccin theme, tmux-yank, and vim-tmux-navigator. The navigator is paire
 - Before suggesting, check for conflicts: `rg "<leader>x" .config/nvim` across `lua/` and `ftplugin/`, including
   buffer-local maps (gitsigns, LSP) and the which-key groups in `lua/plugins/which-key.lua`.
 - Put plugin keymaps in the lazy spec's `keys = {}` (doubles as a lazy-load trigger).
-- Keep the `<leader>` group convention (`g` git, `s` search, `t` toggle, `x` close, `d` debug, `R` REST) and the
+- Keep the `<leader>` group convention (`g` git, `s` search, `t` toggle, `x` close, `d` debug, `R` REST, `D` database) and the
   `desc` style with the mnemonic letter in brackets, e.g. `'git [l]og'`.
 - Don't change existing keymaps (e.g. `<leader>gg` = Lazygit) unless asked.
 
@@ -113,4 +114,5 @@ Be concise: summarize what changed per file, show keymap suggestions as a table,
 
 ## Known issues / TODO
 
+- nvim-dbee: only Postgres configured; Oracle/MongoDB/Redis connections and the `sqls` LSP are TODO.
 - `resurrect` plugin is commented out — may be re-enabled for session restoration.
