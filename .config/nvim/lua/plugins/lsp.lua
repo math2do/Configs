@@ -37,9 +37,10 @@ local servers = {
 	yamlls = {
 		settings = {
 			yaml = {
-				schemas = {
-					['https://raw.githubusercontent.com/ansible/schemas/main/f/ansible.json'] = { '*.yml', '*.yaml' },
-				},
+				-- Schemas are picked per file by SchemaStore (docker-compose, GitHub workflows, Ansible
+				-- playbook.yml / inventory.yml / tasks/ / group_vars/, ...). Don't force one schema on
+				-- every *.yml: that made all keys "Property X is not allowed" in non-matching files.
+				schemaStore = { enable = true, url = 'https://www.schemastore.org/api/json/catalog.json' },
 				validate = true,
 				completion = true,
 				hover = true,

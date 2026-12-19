@@ -523,7 +523,7 @@ The plugin's default `<C-\>` (go to previous pane) is turned off so it doesn't c
 | Java | `jdtls` (+ Lombok, via `ftplugin/java.lua`; needs Java 25) | `google-java-format` | — | java-debug-adapter, java-test |
 | JS / TS / JSX / TSX | `ts_ls` (+ `tailwindcss`, `eslint`) | `prettierd` → `prettier` (`~/Configs/.prettierrc`) | eslint (LSP) | — |
 | HTML / CSS / JSON | — | `prettierd` → `prettier` | — | — |
-| YAML | `yamlls` (Ansible schema for `*.yml`/`*.yaml`) | `yamlfmt` | — | — |
+| YAML | `yamlls` (schemas auto-picked per file via SchemaStore: Compose, GitHub Actions, Ansible playbook/inventory/tasks/vars, …) | `yamlfmt` | — | — |
 | Helm | `helm_ls` (yamlls with Kubernetes schema for `templates/**`) | — | — | — |
 | Markdown | — | `markdownlint` (`~/Configs/.markdownlint.json`) | `markdownlint` | — |
 | Shell | — | `shfmt` | — | — |
@@ -595,16 +595,13 @@ After editing, restart Neovim (or run `:Lazy` for plugin changes). Format Lua wi
    `Could not resolve module ... osgi.ee version=NN` in `~/.local/share/nvim/mason/packages/jdtls/configuration/*.log`.
    Fix it with `sdk install java <version>-tem` + `sdk default java <version>-tem`. Projects can still target older Java
    versions (Java 21 `21.0.11-tem` is still installed: `sdk use java 21.0.11-tem`).
-2. **Ansible schema applies to all YAML.** `yamlls` validates every `*.yml`/`*.yaml` against the Ansible schema, which can give
-   false errors in Kubernetes, GitHub Actions or Compose files. Narrow the glob in the `yamlls` entry of `lua/plugins/lsp.lua`
-   (e.g. `playbooks/*.yml`) if that gets noisy.
-3. **Two completion engines.** `coc.nvim` and `blink.cmp` + native LSP are both loaded, which can cause duplicate popups or
+2. **Two completion engines.** `coc.nvim` and `blink.cmp` + native LSP are both loaded, which can cause duplicate popups or
    diagnostics. Consider removing `coc.lua` if you don't use it.
-4. **Two statuslines.** `mini.statusline` and `lualine` are both set up, and lualine wins. The `mini.statusline` setup in
+3. **Two statuslines.** `mini.statusline` and `lualine` are both set up, and lualine wins. The `mini.statusline` setup in
    `lua/plugins/editor.lua` can be removed.
-5. **Leader prefix overlaps.** `<leader>d` (diagnostic float) is also the start of `<leader>dc`/`<leader>dm`, and `<leader>h`,
+4. **Leader prefix overlaps.** `<leader>d` (diagnostic float) is also the start of `<leader>dc`/`<leader>dm`, and `<leader>h`,
    `<leader>v`, `<leader>q` and `<leader>f` are single keys. When a key is both a mapping and a prefix, it fires after a
    300 ms pause instead of instantly.
-6. **`<Tab>` depends on the mode.** In normal mode it goes to the next buffer; in insert mode it accepts the Copilot suggestion.
-7. **`<leader>ai` is global.** `ftplugin/java.lua` sets it with `nvim_set_keymap`, so after the first Java file opens it
+5. **`<Tab>` depends on the mode.** In normal mode it goes to the next buffer; in insert mode it accepts the Copilot suggestion.
+6. **`<leader>ai` is global.** `ftplugin/java.lua` sets it with `nvim_set_keymap`, so after the first Java file opens it
    also works in other buffers.
