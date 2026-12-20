@@ -134,6 +134,30 @@ return {
 			{ '<leader>De', export_result, desc = 'DB: [e]xport result' },
 		},
 		config = function()
+			-- Neovim 0.13 removed the BufModifiedSet event (dbee uses it for the "modified" dot in the
+			-- drawer), so :Dbee errors with "Invalid 'event': 'BufModifiedSet'". Translate it to the
+			-- replacement, OptionSet for 'modified'. Only active when the event is missing; remove once
+			-- nvim-dbee is fixed upstream. Must stay a tail call: dbee identifies the caller via
+			-- debug.getinfo(2) to register each autocmd only once.
+			if vim.fn.exists('##BufModifiedSet') == 0 then
+				local utils = require('dbee.utils')
+				local create = utils.create_singleton_autocmd
+				utils.create_singleton_autocmd = function(events, opts)
+					if vim.list_contains(events, 'BufModifiedSet') then
+						events = vim.tbl_map(function(e)
+							return e == 'BufModifiedSet' and 'OptionSet' or e
+						end, events)
+						local callback = opts.callback
+						opts.callback = function(args)
+							if args.match == 'modified' then
+								return callback(args)
+							end
+						end
+					end
+					return create(events, opts)
+				end
+			end
+
 			local sources = require('dbee.sources')
 			require('dbee').setup({
 				sources = {

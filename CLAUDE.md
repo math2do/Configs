@@ -114,5 +114,6 @@ Be concise: summarize what changed per file, show keymap suggestions as a table,
 
 ## Known issues / TODO
 
+- nvim-dbee uses `BufModifiedSet` (removed in Neovim 0.13); `sql.lua` shims it to `OptionSet`/`modified`. Drop the shim when upstream fixes it.
 - nvim-dbee: only Postgres configured; Oracle/MongoDB/Redis connections and the `sqls` LSP are TODO.
 - `resurrect` plugin is commented out — may be re-enabled for session restoration.

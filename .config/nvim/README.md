@@ -491,6 +491,10 @@ last page, `yaj` / `yac` yank a row as JSON / CSV, `yaJ` / `yaC` yank all rows. 
 
 Without the port-forward you get `dial tcp 127.0.0.1:5432: connect: connection refused` in the result split.
 
+**Neovim 0.13 workaround:** nvim-dbee still uses the `BufModifiedSet` event, which Neovim 0.13 removed (`:Dbee` failed with
+`Invalid 'event': 'BufModifiedSet'`). `sql.lua` maps it to its replacement (`OptionSet` for `modified`) while the event is
+missing; remove the shim once nvim-dbee is fixed upstream.
+
 **TODO:**
 - Add Oracle, MongoDB and Redis connections (dbee supports all of them; add entries to `connections.json`).
 - `sqls` language server (via Mason) for SQL formatting / diagnostics; not installed yet.
