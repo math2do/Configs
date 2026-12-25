@@ -496,6 +496,7 @@ Without the port-forward you get `dial tcp 127.0.0.1:5432: connect: connection r
 missing; remove the shim once nvim-dbee is fixed upstream.
 
 **TODO:**
+
 - Add Oracle, MongoDB and Redis connections (dbee supports all of them; add entries to `connections.json`).
 - `sqls` language server (via Mason) for SQL formatting / diagnostics; not installed yet.
 
