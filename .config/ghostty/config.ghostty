@@ -35,7 +35,8 @@ window-decoration = false
 window-padding-x = 10
 window-padding-y = 0
 window-padding-balance = true
-window-width = 250
+# window-width = 250
+window-width = 150
 window-height = 65
 
 # Misc
