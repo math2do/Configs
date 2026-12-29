@@ -59,6 +59,14 @@ Inside the picker:
 Startup commands only run when a session is created, not when re-attaching. See `sesh --help` and the
 [sesh README](https://github.com/joshmedeski/sesh#configuration) for all options.
 
+## Ghostty
+
+`.config/ghostty/config.ghostty`: JetBrainsMonoNL Nerd Font, size 14, **ExtraLight**, tokyonight theme. Reload with
+`ctrl+space` then `[`.
+
+`font-style` only sets the regular face, so `font-style-italic = ExtraLight Italic` is set too; otherwise italic text (e.g.
+code comments in Neovim) falls back to Regular Italic and looks bolder than the code. Bold text keeps the normal Bold face.
+
 ## ZSH Configuration
 
 Modular files in `zsh/` (`aliases.zsh`, `exports.zsh`, `functions.zsh`, `scripts.zsh`), sourced from `~/.zshrc`. The prompt

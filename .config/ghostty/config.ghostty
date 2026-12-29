@@ -18,6 +18,9 @@ font-family = JetBrainsMonoNL Nerd Font
 # font-size = 12.5
 font-size = 14
 font-style = Extralight
+# font-style only sets the regular face; without this, italic text (e.g. code comments) uses the
+# heavier Regular Italic and looks bolder than the ExtraLight code
+font-style-italic = ExtraLight Italic
 # font-family = BlexMono Nerd Font Mono
 # font-size = 13
 # font-style = Light
