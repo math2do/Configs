@@ -15,6 +15,7 @@ A reference for this Neovim setup: how it's organized, which plugins it loads, e
 2. [Editor options](#editor-options)
 3. [Key shortcuts](#key-shortcuts)
    - [General editing](#general-editing)
+   - [Multiple cursors](#multiple-cursors)
    - [Buffers, windows and tabs](#buffers-windows-and-tabs)
    - [Search with Telescope](#search-with-telescope)
    - [LSP (code intelligence)](#lsp-code-intelligence)
@@ -149,12 +150,30 @@ Mode legend: **n** = normal, **i** = insert, **v** = visual, **t** = terminal, *
 | `x` | n | Delete char without copying it to a register |
 | `<C-d>` / `<C-u>` | n | Half-page down / up, cursor centered |
 | `n` / `N` | n | Next / previous search match, centered |
-| `<Esc>` | n | Clear search highlight |
+| `<Esc>` | n | Clear search highlight **and multicursors** (see [Multiple cursors](#multiple-cursors)) |
 | `<leader>lw` | n | Toggle line wrap |
 | `<leader>f` | n, v, o | Format buffer / selection (conform.nvim) |
 | Arrow keys | n | **Disabled** (prints "Use h/j/k/l to move!!") |
 
 Formatting also runs automatically **on save** (see [Language support](#language-support)).
+
+### Multiple cursors
+
+Built into Neovim 0.13 (`:h multicursor`); no plugin. Neovim's default clear key `<C-l>` is taken by tmux/split navigation,
+so **`<Esc>`** (normal mode) clears cursors instead.
+
+| Keys | Mode | Action |
+| --- | --- | --- |
+| `Q` | n | Toggle a cursor at the current position |
+| `Q` | v | A cursor on each selected line |
+| `<C-LeftMouse>` | n | Toggle a cursor at the click |
+| `zq{motion}` | n, v | Cursors at every target of a motion: `zq*` each match of the word, `zqw` each word, `vipzqj` each line of a paragraph |
+| `q=` | n | Toggle follow mode (motions like `w`, `fx` move every cursor) |
+| `<Esc>` | n | Clear all cursors (also clears search highlight). In insert mode press it twice: leave insert, then clear |
+| `gQ` | n | Restore the last cursors |
+| `g<C-a>` | n | Insert 1, 2, 3, … at the cursors |
+
+Normal commands, insert-mode typing and macros apply at every cursor; `u` undoes all of them at once.
 
 ### Buffers, windows and tabs
 

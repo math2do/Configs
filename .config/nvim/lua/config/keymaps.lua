@@ -23,8 +23,14 @@ map('n', '<C-u>', '<C-u>zz', opts)
 map('n', 'n', 'nzzzv', opts)
 map('n', 'N', 'Nzzzv', opts)
 
--- Clear search highlight
-map('n', '<Esc>', '<cmd>nohlsearch<CR>')
+-- <Esc> (normal mode): clear search highlight + multicursors (Neovim 0.13+; `gQ` restores them).
+-- Replaces the default <C-l> clear, since <C-l> is taken by tmux/split navigation.
+map(
+	'n',
+	'<Esc>',
+	'<Cmd>nohlsearch<Bar>call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)<CR>',
+	{ desc = 'Clear search highlight and multicursors' }
+)
 
 -- Buffers
 map('n', '<Tab>', ':bnext<CR>', opts)
