@@ -27,6 +27,7 @@ A reference for this Neovim setup: how it's organized, which plugins it loads, e
    - [Terminal and Lazygit](#terminal-and-lazygit)
    - [Neogit](#neogit)
    - [Diffview](#diffview)
+   - [Git worktrees](#git-worktrees)
    - [Debugging (DAP)](#debugging-dap)
    - [REST client (Kulala)](#rest-client-kulala)
    - [Java only](#java-only)
@@ -342,6 +343,9 @@ Common keys inside the tree: `<CR>` open, `a` add file (end with `/` for a folde
 | `<Esc><Esc>` | t | Leave terminal mode (back to normal mode) |
 | `<leader>gg` | n | Toggle Lazygit (floating) |
 
+Lazygit opens in Neovim's current working directory. If the cwd changed since it was last opened (e.g. after switching
+worktree with `<leader>gw`), `<leader>gg` restarts it there, so it always shows the current worktree / branch.
+
 ### Neogit
 
 `lua/custom/plugins/git.lua`. Magit-style git UI, lazy-loaded on `:Neogit` or its keymaps.
@@ -391,6 +395,28 @@ Inside the status buffer: `s`/`u` stage/unstage, `S`/`U` stage/unstage all, `x` 
 
 Inside the view: `<tab>`/`<s-tab>` next/prev file, `-` stage/unstage, `S` stage all, `X` restore file, `g?` help.
 In merge conflicts: `[x`/`]x` prev/next conflict, `<leader>co`/`<leader>ct`/`<leader>cb`/`<leader>ca` choose ours/theirs/base/all.
+
+### Git worktrees
+
+`lua/custom/plugins/git.lua` (ThePrimeagen's `git-worktree.nvim`, loaded on `VeryLazy` or its keys) with its Telescope extension.
+
+| Keys | Mode | Action |
+| --- | --- | --- |
+| `<leader>gw` | n | List worktrees: `<CR>` switch, `<C-d>` delete, `<C-f>` toggle force for the next delete |
+| `<leader>gW` | n | Create a worktree: pick a branch (or type a new name), then the path (empty = branch name) |
+
+Same as:
+
+| Command | Action |
+| --- | --- |
+| `:Telescope git_worktree git_worktrees` | List worktrees: `<CR>` switch, `<C-d>` delete, `<C-f>` toggle force for the next delete |
+| `:Telescope git_worktree create_git_worktree` | Pick a branch (or type a new name), then enter the worktree path (empty = branch name) |
+
+- Switching runs `:cd` to the worktree, so Telescope, Neogit, Neo-tree, Diffview and LSP root detection follow it. The current
+  file is reopened in the new worktree if it exists there (`update_on_change`); jumps are cleared.
+- Create / switch / delete show a notification.
+- Paths are relative to the repo's git root (e.g. `../feat-x` creates a sibling folder) or absolute.
+- Works best with a bare clone (`git clone --bare <url>`); with a normal clone, keep worktrees outside the repo (`../name`).
 
 ### Debugging (DAP)
 
@@ -533,7 +559,7 @@ their own diff folds that hide unchanged lines.
 | --- | --- |
 | `<leader>s` | Search (Telescope) and `<leader>se` equalize splits |
 | `<leader>t` | Toggles (`th` inlay hints, `tb` blame, `tD` deleted, `tv` helm values preview) and tabs (`to`, `tx`, `tn`, `tp`) |
-| `<leader>g` | Git (gitsigns + lazygit + diffview + neogit) |
+| `<leader>g` | Git (gitsigns + lazygit + diffview + neogit + worktrees `gw`/`gW`) |
 | `<leader>x` | Close (`xb` buffer, `xw` window) |
 | `<leader>d` | Diagnostic float, plus Java test debugging (`dc`, `dm`) |
 | `<leader>R` | REST client (Kulala) |
@@ -593,6 +619,7 @@ their own diff folds that hide unchanged lines.
 | `toggleterm.nvim` | Floating terminal and Lazygit |
 | `diffview.nvim` | Git diff / file history / merge-conflict views (`git.lua`) |
 | `neogit` (+ plenary) | Magit-style git interface, integrates diffview + Telescope (`git.lua`) |
+| `git-worktree.nvim` | Create / switch / delete git worktrees via Telescope (`git.lua`) |
 | `flash.nvim` | Label-based jumps (`s`, `S`, remote `r`/`R`, enhanced `f`/`t`) |
 | `nvim-dbee` (+ nui) | SQL client: run queries, browse results, export (`sql.lua`) |
 | `cmp-dbee` + `blink.compat` | SQL completion from the live database schema in `sql` buffers (`sql.lua`) |
@@ -662,6 +689,7 @@ Treesitter indentation is not enabled.
 | `:ToggleTerm` | Toggle the terminal (same as `<C-\>`) |
 | `:DiffviewOpen` / `:DiffviewFileHistory %` | Git diff view / current file history |
 | `:Neogit` | Git status / staging / commit UI |
+| `:Telescope git_worktree git_worktrees` | Switch / delete git worktrees |
 | `:Tutor` | Built-in Vim tutorial |
 
 ---

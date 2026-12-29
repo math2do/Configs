@@ -1,5 +1,48 @@
--- Git-related plugins: diffview + neogit
+-- Git-related plugins: diffview + neogit + git-worktree
 return {
+	-- Worktrees: create / switch / delete through Telescope (:Telescope git_worktree ...).
+	-- Switching changes Neovim's cwd, so Telescope, Neogit, Neo-tree etc. follow the new worktree.
+	{
+		'ThePrimeagen/git-worktree.nvim',
+		event = 'VeryLazy',
+		dependencies = { 'nvim-lua/plenary.nvim', 'nvim-telescope/telescope.nvim' },
+		keys = {
+			{
+				'<leader>gw',
+				function()
+					require('telescope').extensions.git_worktree.git_worktrees()
+				end,
+				desc = 'git [w]orktrees (switch / delete)',
+			},
+			{
+				'<leader>gW',
+				function()
+					require('telescope').extensions.git_worktree.create_git_worktree()
+				end,
+				desc = 'git create [W]orktree',
+			},
+		},
+		config = function()
+			local worktree = require('git-worktree')
+			worktree.setup({
+				change_directory_command = 'cd', -- 'tcd' would only change the current tab
+				update_on_change = true, -- reopen the current file in the new worktree if it exists there
+				clearjumps_on_change = true,
+			})
+			require('telescope').load_extension('git_worktree')
+
+			worktree.on_tree_change(function(op, md)
+				local Op = worktree.Operations
+				if op == Op.Switch then
+					vim.notify('Worktree: switched to ' .. md.path)
+				elseif op == Op.Create then
+					vim.notify('Worktree: created ' .. md.path .. ' (' .. md.branch .. ')')
+				elseif op == Op.Delete then
+					vim.notify('Worktree: deleted ' .. md.path)
+				end
+			end)
+		end,
+	},
 	{
 		'NeogitOrg/neogit',
 		cmd = 'Neogit',

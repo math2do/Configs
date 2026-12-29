@@ -34,11 +34,20 @@ return {
 		-- Optional: floating terminal for lazygit or similar
 		local Terminal = require('toggleterm.terminal').Terminal
 
-		-- lazygit terminal
-		local lazygit = Terminal:new({ cmd = 'lazygit', hidden = true, direction = 'float' })
+		-- lazygit terminal. The lazygit process keeps the directory it was started in, so if Neovim's
+		-- cwd changed since (e.g. switching git worktree with <leader>gw), restart it in the new cwd.
+		local lazygit
 		local function lazygit_toggle()
 			if vim.bo.buftype == '' then
 				vim.cmd('write')
+			end
+			local cwd = vim.fn.getcwd()
+			if lazygit and lazygit.dir ~= cwd and not lazygit:is_open() then
+				lazygit:shutdown()
+				lazygit = nil
+			end
+			if not lazygit then
+				lazygit = Terminal:new({ cmd = 'lazygit', dir = cwd, hidden = true, direction = 'float' })
 			end
 			lazygit:toggle()
 		end
