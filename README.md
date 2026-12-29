@@ -59,6 +59,20 @@ Inside the picker:
 Startup commands only run when a session is created, not when re-attaching. See `sesh --help` and the
 [sesh README](https://github.com/joshmedeski/sesh#configuration) for all options.
 
+## ZSH Configuration
+
+Modular files in `zsh/` (`aliases.zsh`, `exports.zsh`, `functions.zsh`, `scripts.zsh`), sourced from `~/.zshrc`. The prompt
+uses vi mode (`set -o vi`).
+
+**Edit the current command in Neovim** (`$EDITOR`), set up in `zsh/scripts.zsh`:
+
+| Keys | Vi mode | Action |
+| --- | --- | --- |
+| `Ctrl-X Ctrl-E` | insert (typing) | Open the command in Neovim |
+| `v` / `Ctrl-X Ctrl-E` | normal (after `Esc`) | Same; `v` replaces zsh's visual-select in normal mode |
+
+In Neovim, `:wq` runs the edited command; `:cq` cancels and keeps the original.
+
 ## TODO
 
 resurrect is commented out for now, but may be re-enabled in the future to allow for session restoration

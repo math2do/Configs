@@ -50,6 +50,9 @@ zle -N edit-command-line
 set -o vi
 
 bindkey '^x^e' edit-command-line
+# Same from vi normal mode: v (like bash vi mode, replaces visual select) or Ctrl+X, Ctrl+E
+bindkey -M vicmd 'v' edit-command-line
+bindkey -M vicmd '^x^e' edit-command-line
 
 bindkey ' ' magic-space
 
