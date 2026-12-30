@@ -707,7 +707,9 @@ mason-lspconfig calls `vim.lsp.enable()` for every installed server except those
 parser. Pre-installed parsers: bash, c, cpp, css, diff, dockerfile, git_rebase, gitcommit, go, gomod, gosum, gotmpl, helm, html,
 java, javascript, json, lua, luadoc, make, markdown, markdown_inline, python, query, regex, sql, toml, tsx, typescript, vim, vimdoc,
 yaml. Any other supported language is installed automatically the first time you open such a file (highlighting starts once
-it's compiled). Helm templates use the `helm` parser with YAML injected. Folds also come from Treesitter (see [Folding](#folding));
+it's compiled). Helm templates use the `helm` parser with YAML injected. Treesitter only takes over when the language has
+highlight queries; otherwise Vim's regex syntax stays on (e.g. `tmux`, which nvim-treesitter `main` no longer supports, uses
+`syntax/tmux.vim`). Folds also come from Treesitter (see [Folding](#folding));
 Treesitter indentation is not enabled.
 
 ---

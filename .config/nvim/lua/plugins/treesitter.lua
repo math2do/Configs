@@ -67,6 +67,12 @@ return {
 			if not vim.api.nvim_buf_is_valid(buf) then
 				return false
 			end
+			-- Only when highlight queries exist: a parser without them (e.g. a stale one left over from the
+			-- old master branch) would turn off Vim's regex syntax and leave the buffer uncoloured.
+			local ok, query = pcall(vim.treesitter.query.get, lang, 'highlights')
+			if not ok or not query then
+				return false
+			end
 			if not pcall(vim.treesitter.start, buf, lang) then
 				return false
 			end
