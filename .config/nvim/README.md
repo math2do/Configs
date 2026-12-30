@@ -120,7 +120,7 @@ All in `lua/config/options.lua`.
 | Splits | `splitright`, `splitbelow` | New splits open right / below |
 | Folding | Treesitter `foldexpr` (per window), `foldlevel(start)=99`, `foldtext=''`, `fillchars fold:' '`, `foldcolumn=0` | Files open unfolded; closed folds show their highlighted first line. See [Folding](#folding) |
 | Timeouts | `timeoutlen=300`, `ttimeoutlen=0`, `updatetime=250` | Faster key sequences and CursorHold |
-| UI | `signcolumn=yes`, `showmode=false`, `showtabline=0`, `pumheight=10`, `cursorline=false` | Statusline shows mode; tab line hidden |
+| UI | `signcolumn=yes`, `showmode=false`, `showtabline=0`, `pumheight=10`, `cursorline=false` | Statusline (lualine) shows the mode and the macro being recorded; tab line hidden |
 | Mouse | `a` | Handy for resizing splits |
 | `confirm` | on | `:q` on unsaved changes asks instead of failing |
 | Keywords | `iskeyword += -` | `foo-bar` counts as one word for `w`, `*`, etc. |
@@ -655,7 +655,7 @@ their own diff folds that hide unchanged lines.
 | `nvim-ts-autotag` | Auto-close and rename HTML/JSX tags |
 | `helm-ls.nvim` | Helm extras: values preview (off by default, `<leader>tv`), `indent`/`nindent` hints, block highlight, `%` jumps (highlighting itself comes from the `helm` Treesitter parser) |
 | `kulala.nvim` | HTTP/REST client |
-| `lualine.nvim` | Statusline |
+| `lualine.nvim` | Statusline; shows `󰑋 recording @a` (orange) while recording a macro |
 | `render-markdown.nvim` | Renders Markdown in the buffer (no heading / code backgrounds) |
 | `noice.nvim` (+ nui, nvim-notify) | Modern cmdline, messages and notifications |
 | `vim-tmux-navigator` | Seamless tmux/Neovim navigation |
