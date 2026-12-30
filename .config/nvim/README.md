@@ -15,6 +15,7 @@ A reference for this Neovim setup: how it's organized, which plugins it loads, e
 2. [Editor options](#editor-options)
 3. [Key shortcuts](#key-shortcuts)
    - [General editing](#general-editing)
+   - [TODO comments](#todo-comments)
    - [Multiple cursors](#multiple-cursors)
    - [Buffers, windows and tabs](#buffers-windows-and-tabs)
    - [Search with Telescope](#search-with-telescope)
@@ -157,6 +158,28 @@ Mode legend: **n** = normal, **i** = insert, **v** = visual, **t** = terminal, *
 
 Formatting also runs automatically **on save** (see [Language support](#language-support)).
 
+### TODO comments
+
+**todo-comments.nvim** (`lua/plugins/editor.lua`) highlights keywords in comments. Write the keyword in capitals followed by a
+colon, e.g. `-- TODO: handle timeout`; indented lines right below continue the note.
+
+| Keyword | Aliases | Colour |
+| --- | --- | --- |
+| `FIX` | `FIXME`, `BUG`, `FIXIT`, `ISSUE` | error (red) |
+| `TODO` | — | info (blue) |
+| `HACK` | — | warning |
+| `WARN` | `WARNING`, `XXX` | warning |
+| `PERF` | `OPTIM`, `PERFORMANCE`, `OPTIMIZE` | default |
+| `NOTE` | `INFO` | hint |
+| `TEST` | `TESTING`, `PASSED`, `FAILED` | test (purple) |
+
+| Keys | Mode | Action |
+| --- | --- | --- |
+| `]t` / `[t` | n | Next / previous keyword comment in the file (replaces Neovim's default `:tnext`/`:tprevious` ctags jumps) |
+| `<leader>st` | n | Search keyword comments in the project with Telescope |
+
+Also `:TodoQuickFix` / `:TodoLocList`. Add keywords via `opts.keywords` (merged with the defaults).
+
 ### Multiple cursors
 
 Built into Neovim 0.13 (`:h multicursor`); no plugin. Neovim's default clear key `<C-l>` is taken by tmux/split navigation,
@@ -213,6 +236,7 @@ Normal commands, insert-mode typing and macros apply at every cursor; `u` undoes
 | `<leader>ss` | List all Telescope pickers |
 | `<leader>sr` | Resume last search |
 | `<leader>sn` | Search files in your Neovim config |
+| `<leader>st` | Search TODO / FIX / NOTE … comments in the project (`:TodoTelescope`) |
 
 **Inside Telescope:** `<C-/>` (insert) or `?` (normal) shows the picker's own keymaps. `<C-n>`/`<C-p>` move, `<CR>` opens,
 `<C-x>`/`<C-v>` open in horizontal/vertical split, `<C-t>` opens in a new tab.
@@ -576,7 +600,7 @@ their own diff folds that hide unchanged lines.
 
 | Prefix | Group |
 | --- | --- |
-| `<leader>s` | Search (Telescope) and `<leader>se` equalize splits |
+| `<leader>s` | Search (Telescope, incl. `st` todo comments) and `<leader>se` equalize splits |
 | `<leader>t` | Toggles (`th` inlay hints, `tb` blame, `tD` deleted, `tv` helm values preview) and tabs (`to`, `tx`, `tn`, `tp`) |
 | `<leader>g` | Git (gitsigns + lazygit + diffview + neogit + worktrees `gw`/`gW`) |
 | `<leader>x` | Close (`xb` buffer, `xw` window) |
@@ -596,7 +620,7 @@ their own diff folds that hide unchanged lines.
 | `lazy.nvim` | `config/lazy.lua` | Plugin manager (`:Lazy`) |
 | `guess-indent.nvim` | `editor.lua` | Auto-detect indentation per file |
 | `gitsigns.nvim` | `editor.lua` | Git signs in the gutter (keymaps in kickstart) |
-| `todo-comments.nvim` | `editor.lua` | Highlights `TODO`, `NOTE`, `FIX`, `WARN`, `HACK`, `PERF` in comments |
+| `todo-comments.nvim` | `editor.lua` | Highlights `TODO`, `NOTE`, `FIX`, `WARN`, `HACK`, `PERF`, `TEST` in comments; `]t`/`[t`, `<leader>st` (see [TODO comments](#todo-comments)) |
 | `mini.nvim` | `editor.lua` | `mini.ai`, `mini.surround`, `mini.statusline` |
 | `which-key.nvim` | `which-key.lua` | Popup showing available key continuations |
 | `telescope.nvim` (+ fzf-native, ui-select, devicons) | `telescope.lua` | Fuzzy finder for files, grep, LSP, etc. |

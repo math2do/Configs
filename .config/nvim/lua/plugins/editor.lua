@@ -23,6 +23,12 @@ return {
 		event = 'VimEnter',
 		dependencies = { 'nvim-lua/plenary.nvim' },
 		opts = { signs = false },
+		keys = {
+			-- ]t / [t replace Neovim's default :tnext / :tprevious (ctags), unused with LSP
+			{ ']t', function() require('todo-comments').jump_next() end, desc = 'Next todo comment' },
+			{ '[t', function() require('todo-comments').jump_prev() end, desc = 'Previous todo comment' },
+			{ '<leader>st', '<cmd>TodoTelescope<cr>', desc = '[S]earch [T]odo comments' },
+		},
 	},
 
 	-- Collection of small independent modules
