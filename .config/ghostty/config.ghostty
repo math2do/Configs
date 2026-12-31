@@ -14,20 +14,20 @@ background-image-fit = cover
 background-image-repeat = false
 
 # Font
-# font-family = JetBrainsMonoNL Nerd Font
-# font-size = 13
-# font-style = Extralight
-# font-style-italic = ExtraLight Italic
+font-family = JetBrainsMonoNL Nerd Font
+font-size = 13
+font-style = Extralight
+font-style-italic = ExtraLight Italic
 
 # font-family = BlexMono Nerd Font Mono
 # font-size = 13
 # font-style = Light
 # font-style-italic = ExtraLight Italic
 
-font-family = Iosevka Nerd Font Mono
-font-size = 14
-font-style = Light
-font-style-italic = Light Italic
+# font-family = Iosevka Nerd Font Mono
+# font-size = 14
+# font-style = Light
+# font-style-italic = Light Italic
 
 # Disable ligatures, as they can cause issues with cursor positioning and text selection
 font-feature = -liga,-calt,-dlig
