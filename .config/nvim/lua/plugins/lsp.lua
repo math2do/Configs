@@ -80,7 +80,8 @@ local tools = {
 	'gopls',
 	'goimports',
 	'prettierd',
-	'google-java-format',
+	-- 'google-java-format',
+	'palantir-java-format',
 	'clang-format',
 }
 
