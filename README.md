@@ -22,6 +22,13 @@ See the full guide (layout, plugins, every keymap, language support, known quirk
 Experiment various tmux session management techniques, including the use of `sesh` for session
 management and `resurrect` for session restoration.
 
+### Status line
+
+One line at the bottom: session and folder (left), windows (centre), online status and date (right).
+
+Only use Nerd Font icons from the `U+E000`-`U+F8FF` range in it. Windows Terminal draws the newer ones (`U+F0000` and up)
+wider than tmux expects, which wraps the line and causes duplicated / flickering status lines.
+
 ### Sessions with sesh
 
 [sesh](https://github.com/joshmedeski/sesh) creates / switches tmux sessions from tmux sessions, named
@@ -29,6 +36,8 @@ sessions and zoxide directories. One session per project.
 
 - Config: `.config/sesh/sesh.toml` (stowed to `~/.config/sesh/`).
 - Picker: `.config/sesh/picker.sh` (fzf + `sesh preview`), shared by tmux and zsh.
+- Sessions started without a name (plain `tmux`) are named after their folder instead of a number (`Configs`, then
+  `Configs-2` if taken).
 - `detach-on-destroy off`: killing a session moves you to another one instead of detaching.
 
 | Keys / command | Where | Action |
