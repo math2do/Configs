@@ -46,7 +46,7 @@ autoload -Uz edit-command-line
 zle -N edit-command-line
 
 # enable vi mode in zsh
-# NOTE: All the keybinding must be set after enabling vi mode, otherwise they won't work 
+# NOTE: All the keybinding must be set after enabling vi mode, otherwise they won't work
 set -o vi
 
 bindkey '^x^e' edit-command-line
@@ -61,4 +61,3 @@ bindkey '^f' autosuggest-accept
 # sesh picker (widget defined in functions.zsh)
 bindkey -M viins '\es' sesh-sessions
 bindkey -M vicmd '\es' sesh-sessions
-

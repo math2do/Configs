@@ -83,6 +83,7 @@ local tools = {
 	-- 'google-java-format',
 	'palantir-java-format',
 	'clang-format',
+	'shfmt', -- sh / bash formatter (conform.lua)
 }
 
 -- Buffer-local keymaps and features when an LSP attaches

@@ -541,8 +541,8 @@ Set up in `ftplugin/java.lua`, which runs when a `.java` file opens:
   The current jdtls build needs a **Java 25** runtime (installed via SDKMAN; see [quirks](#known-quirks)).
 - Loads the debug and test bundles from Mason, so `<leader>dc` / `<leader>dm` and DAP work (hot code replace: auto).
 - `<leader>ai` runs a code action (organize imports, generate getters, etc.).
-- Formats with **google-java-format** on save: 4 spaces (`--aosp`) when the buffer's `shiftwidth` is 4 (from `.editorconfig` or
-  `guess-indent`), otherwise Google's 2 spaces. Lines wrap at 100 columns either way (not configurable).
+- Formats with **palantir-java-format** on save: 4-space indent, 120 columns (same as the IntelliJ palantir-java-format plugin).
+  google-java-format is kept commented out in `conform.lua` / `lsp.lua` as an alternative.
 
 ### Helm only
 
@@ -716,13 +716,14 @@ their own diff folds that hide unchanged lines.
 | Go | `gopls` | `goimports` → `gofmt` | — | delve |
 | Python | `pyright` (basic type checking, `python3`) | `black` | — | — |
 | C / C++ | `clangd` | `clang-format` (Google style, 2-space indent, no column limit) | — | — |
-| Java | `jdtls` (+ Lombok, via `ftplugin/java.lua`; needs Java 25) | `google-java-format` | — | java-debug-adapter, java-test |
+| Java | `jdtls` (+ Lombok, via `ftplugin/java.lua`; needs Java 25) | `palantir-java-format` (4 spaces, 120 columns) | — | java-debug-adapter, java-test |
 | JS / TS / JSX / TSX | `ts_ls` (+ `tailwindcss`, `eslint`) | `prettierd` → `prettier` (`~/Configs/.prettierrc`) | eslint (LSP) | — |
 | HTML / CSS / JSON / JSONC | — | `prettierd` → `prettier` | — | — |
 | YAML | `yamlls` (schemas auto-picked per file via SchemaStore: Compose, GitHub Actions, Ansible playbook/inventory/tasks/vars, …) | `yamlfmt` | — | — |
 | Helm | `helm_ls` (yamlls with Kubernetes schema for `templates/**`) | — | — | — |
 | Markdown | — | `markdownlint` (`~/Configs/.markdownlint.json`) | `markdownlint` | — |
-| Shell | — | `shfmt` | — | — |
+| Shell (sh / bash, incl. `#!/usr/bin/env bash` and `*.bash`) | — | `shfmt` (2 spaces, or the file's own indent via guess-indent / `.editorconfig`) | — | — |
+| Zsh (`*.zsh`, `.zshrc`, …) | — | `shfmt -ln zsh` (`shfmt_zsh` in `conform.lua`; same indent rules) | — | — |
 | HTTP | — (Kulala) | — | — | — |
 
 Any filetype not listed falls back to LSP formatting on save. Format-on-save has a 1500 ms limit (prettierd needs time to start
@@ -738,8 +739,8 @@ fallback (used when prettierd isn't installed) uses Prettier's built-in defaults
 nvim-lspconfig's defaults. blink.cmp capabilities are applied to all servers via `vim.lsp.config('*', ...)`, and
 mason-lspconfig calls `vim.lsp.enable()` for every installed server except those in `manual_servers` (`jdtls`).
 
-**Auto-installed by Mason:** every LSP above plus `stylua`, `black`, `goimports`, `prettierd`, `yamlfmt`, `google-java-format`,
-`clang-format`, `delve`, `java-debug-adapter` and `java-test`. You must install `shfmt`, `prettier` and `markdownlint` yourself
+**Auto-installed by Mason:** every LSP above plus `stylua`, `black`, `goimports`, `prettierd`, `yamlfmt`, `palantir-java-format`,
+`clang-format`, `shfmt`, `delve`, `java-debug-adapter` and `java-test`. You must install `prettier` and `markdownlint` yourself
 (they need to be on your `PATH`).
 
 **Treesitter** (nvim-treesitter `main` branch, `lua/plugins/treesitter.lua`): highlighting is started for every filetype that has a

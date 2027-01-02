@@ -30,7 +30,7 @@ Based on [Kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim). `init.lua
 
 - `lua/kickstart/plugins/` — upstream Kickstart plugins (autopairs, debug, gitsigns, indent_line, lint, neo-tree). Treat as near-upstream; prefer editing `custom/` instead.
 - `lua/custom/plugins/` — local additions. Each file is self-contained and loaded automatically by lazy.nvim. Add new plugins here.
-- `ftplugin/java.lua` — Java DAP + google-java-format configuration.
+- `ftplugin/java.lua` — jdtls (Lombok) + Java DAP/test bundles; Java is formatted by palantir-java-format via `conform.lua`.
 
 Key plugins in `custom/`: `git.lua` (diffview + neogit + git-worktree with Telescope extension), `textobjects.lua` (nvim-treesitter-textobjects, `main` branch: moves + swap; its selections are mini.ai custom objects in `editor.lua`), `flash.lua` (owns `s`/`S`; mini.surround moved to `gs*` in `editor.lua`), `coc.lua` (IntelliSense), `copilot.lua` (GitHub Copilot), `kulala.lua` (REST client), `helm-ls.lua` (Helm LSP), `toggleterm.lua` (terminal + lazygit), `sql.lua` (nvim-dbee SQL client + cmp-dbee via blink.compat; connections in
 `.config/nvim/dbee/connections.json` with secrets only as ``{{ env `VAR` }}`` templates), `noice.lua`, `lualine.lua`.

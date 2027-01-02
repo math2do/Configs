@@ -1,7 +1,8 @@
 -- Small editing / UI helpers
 return {
 	-- Detect tabstop and shiftwidth automatically
-	'NMAC427/guess-indent.nvim',
+	-- opts = {} makes lazy.nvim call setup(); without it the plugin never detects anything
+	{ 'NMAC427/guess-indent.nvim', opts = {} },
 
 	-- Git signs in the gutter (keymaps: lua/kickstart/plugins/gitsigns.lua)
 	{

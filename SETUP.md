@@ -119,8 +119,8 @@ Then restart the shell: `exec zsh` (or close and reopen the WSL tab).
 | sesh | Works once zoxide has some history (`cd` around a bit); `prefix T` in tmux |
 | Java (jdtls) | SDKMAN installs Java 25 (needed by jdtls); check with `java -version` |
 
-Not installed by the playbook (install manually if you use them): `atuin`, `prettier` and `shfmt` (formatters the Neovim
-config expects on `PATH`, see the Neovim README, *Language support*).
+Not installed by the playbook (install manually if you use them): `atuin` and `prettier` (fallback formatter the Neovim
+config expects on `PATH`; `prettierd`, `shfmt` and the other formatters come from Mason, see the Neovim README, *Language support*).
 
 ## 6. Verify
 

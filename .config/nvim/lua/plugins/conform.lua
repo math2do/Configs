@@ -33,6 +33,7 @@ return {
 			c = { 'custom_clang_format' },
 			markdown = { 'markdownlint' },
 			sh = { 'shfmt' },
+			zsh = { 'shfmt_zsh' },
 			python = { 'black' },
 			yaml = { 'yamlfmt' },
 			yml = { 'yamlfmt' },
@@ -58,6 +59,11 @@ return {
 			},
 			markdownlint = {
 				prepend_args = { '--config', vim.fn.expand('~/Configs/.markdownlint.json') },
+			},
+			-- shfmt >= 3.13 supports zsh; force the dialect since files like ~/.zshrc have no .zsh extension
+			shfmt_zsh = {
+				inherit = 'shfmt',
+				prepend_args = { '-ln', 'zsh' },
 			},
 			stylua = {
 				prepend_args = { '--quote-style', 'ForceSingle' },
