@@ -7,6 +7,9 @@ System Crafters' resources. See the following references for more details:
 - [System Crafters' site](https://systemcrafters.net/)
 - [System Crafters' YouTube Channel](https://www.youtube.com/@SystemCrafters)
 
+**New machine / WSL:** see [`SETUP.md`](SETUP.md) for installing everything with the
+[ansible-linux-mint](https://github.com/math2do/ansible-linux-mint) playbook and this repo.
+
 ## Neovim Configuration
 
 Experiment with Neovim configurations, including plugins and custom settings.

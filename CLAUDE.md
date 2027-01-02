@@ -6,6 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A personal dotfiles repository managed with [GNU Stow](https://www.gnu.org/software/stow/). Files mirror the structure expected under `$HOME`, so `stow .` from the repo root symlinks everything into place.
 
+New machine (incl. WSL Ubuntu): `SETUP.md` (ansible-linux-mint playbook + this repo; stow-ignored). Keep it in sync when
+setup steps, required tools or the Ansible roles change.
+
 ## Applying changes
 
 ```bash
