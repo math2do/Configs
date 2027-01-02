@@ -23,6 +23,7 @@ A reference for this Neovim setup: how it's organized, which plugins it loads, e
    - [Diagnostics](#diagnostics)
    - [Completion and Copilot](#completion-and-copilot)
    - [Text objects, surround and comments](#text-objects-surround-and-comments)
+   - [Treesitter text objects](#treesitter-text-objects)
    - [Flash (jump)](#flash-jump)
    - [Git](#git)
    - [File explorer (Neo-tree)](#file-explorer-neo-tree)
@@ -320,6 +321,42 @@ mini.surround uses the `gs` prefix (not its default `s`) so flash.nvim can use `
 - **nvim-autopairs** closes brackets/quotes as you type.
 - **nvim-ts-autotag** auto-closes and renames HTML/JSX tags.
 - **Commenting** uses Neovim's built-in `gcc` (line), `gc{motion}`, and `gc` (visual). **ts-comments** picks the right comment style in JSX/TSX.
+
+### Treesitter text objects
+
+Select by syntax node through **mini.ai** (`lua/plugins/editor.lua`, using the queries of **nvim-treesitter-textobjects**),
+plus moves and swaps from nvim-treesitter-textobjects itself (`lua/custom/plugins/textobjects.lua`, `main` branch).
+Combine the objects with any operator: `d`, `c`, `y`, `v`, `>`, `gc`, `gsa` …
+
+| Object | `a` (around) | `i` (inside) | Example |
+| --- | --- | --- | --- |
+| `m` | Whole function / method (linewise) | Function body | `vam` select function, `dim` clear body |
+| `c` | Whole class / struct (linewise) | Class body | `yac` yank class |
+| `i` | Whole conditional (`if` …) | Its block | `dai` delete the if |
+| `o` | Whole loop | Loop body | `cio` rewrite the loop body |
+| `=` | Assignment | Right-hand side | `ci=` change the value |
+| `/` | Comment | Comment text | `da/` delete comment |
+
+mini.ai's built-ins still work alongside: `f` function **call**, `a` argument, `t` tag, brackets, quotes. mini.ai's next / last
+variants apply too: `vanm` next function, `dalc` previous class (`n` / `l` after `a`/`i`; that's why loops are `o`, not
+`l`). Note: mini.ai owns `an` / `in` / `al` / `il`, so Neovim's built-in `an`/`in` incremental selection is not available;
+use flash's `S` to pick an enclosing node instead.
+
+| Keys | Mode | Action |
+| --- | --- | --- |
+| `]m` / `[m` | n, x, o | Next / previous function start |
+| `]M` / `[M` | n, x, o | Next / previous function end |
+| `]]` / `[[` | n, x, o | Next / previous class start |
+| `][` / `[]` | n, x, o | Next / previous class end |
+| `]i` / `[i` | n, x, o | Next / previous conditional |
+| `]o` / `[o` | n, x, o | Next / previous loop |
+| `]a` / `[a` | n, x, o | Next / previous parameter |
+| `<A-l>` / `<A-h>` | n | Swap the parameter under the cursor with the next / previous one |
+
+Moves go into the jumplist (`<C-o>` back). They replace Vim's built-in `]m`/`]]` (brace-based), `]i`/`[i` (keyword
+lines) and `]a`/`[a` (argument list). Neovim's own `]]`/`]m` mappings for Go, Python, SQL, Vim, Rust, Ruby and PHP are turned
+off (`vim.g.no_<ft>_maps`) so they don't shadow these; Markdown and help keep `]]` heading jumps.
+Languages with textobject queries: Go, Lua, Python, Java, JS/TS/TSX, C/C++, Bash, YAML, JSON (not Helm).
 
 ### Flash (jump)
 
@@ -622,7 +659,7 @@ their own diff folds that hide unchanged lines.
 | `guess-indent.nvim` | `editor.lua` | Auto-detect indentation per file |
 | `gitsigns.nvim` | `editor.lua` | Git signs in the gutter (keymaps in kickstart) |
 | `todo-comments.nvim` | `editor.lua` | Highlights `TODO`, `NOTE`, `FIX`, `WARN`, `HACK`, `PERF`, `TEST` in comments; `]t`/`[t`, `<leader>st` (see [TODO comments](#todo-comments)) |
-| `mini.nvim` | `editor.lua` | `mini.ai`, `mini.surround`, `mini.statusline` |
+| `mini.nvim` | `editor.lua` | `mini.ai` (+ treesitter objects `m c i o = /`), `mini.surround`, `mini.statusline` |
 | `which-key.nvim` | `which-key.lua` | Popup showing available key continuations |
 | `telescope.nvim` (+ fzf-native, ui-select, devicons) | `telescope.lua` | Fuzzy finder for files, grep, LSP, etc. |
 | `nvim-lspconfig` + `mason.nvim` + `mason-lspconfig` + `mason-tool-installer` | `lsp.lua` | Language servers and tools, auto-installed |
@@ -664,6 +701,7 @@ their own diff folds that hide unchanged lines.
 | `diffview.nvim` | Git diff / file history / merge-conflict views (`git.lua`) |
 | `neogit` (+ plenary) | Magit-style git interface, integrates diffview + Telescope (`git.lua`) |
 | `git-worktree.nvim` | Create / switch / delete git worktrees via Telescope (`git.lua`) |
+| `nvim-treesitter-textobjects` (`main` branch) | Treesitter text object queries (used by mini.ai: `am`, `ac`, `ai`, `ao`, `a=`, `a/`), moves (`]m`, `]]`, `]i`, `]o`, `]a`) and parameter swap (`<A-l>`/`<A-h>`) (`textobjects.lua`) |
 | `flash.nvim` | Label-based jumps (`s`, `S`, remote `r`/`R`, enhanced `f`/`t`) |
 | `nvim-dbee` (+ nui) | SQL client: run queries, browse results, export (`sql.lua`) |
 | `cmp-dbee` + `blink.compat` | SQL completion from the live database schema in `sql` buffers (`sql.lua`) |

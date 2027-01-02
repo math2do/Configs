@@ -32,7 +32,7 @@ Based on [Kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim). `init.lua
 - `lua/custom/plugins/` — local additions. Each file is self-contained and loaded automatically by lazy.nvim. Add new plugins here.
 - `ftplugin/java.lua` — Java DAP + google-java-format configuration.
 
-Key plugins in `custom/`: `git.lua` (diffview + neogit + git-worktree with Telescope extension), `flash.lua` (owns `s`/`S`; mini.surround moved to `gs*` in `editor.lua`), `coc.lua` (IntelliSense), `copilot.lua` (GitHub Copilot), `kulala.lua` (REST client), `helm-ls.lua` (Helm LSP), `toggleterm.lua` (terminal + lazygit), `sql.lua` (nvim-dbee SQL client + cmp-dbee via blink.compat; connections in
+Key plugins in `custom/`: `git.lua` (diffview + neogit + git-worktree with Telescope extension), `textobjects.lua` (nvim-treesitter-textobjects, `main` branch: moves + swap; its selections are mini.ai custom objects in `editor.lua`), `flash.lua` (owns `s`/`S`; mini.surround moved to `gs*` in `editor.lua`), `coc.lua` (IntelliSense), `copilot.lua` (GitHub Copilot), `kulala.lua` (REST client), `helm-ls.lua` (Helm LSP), `toggleterm.lua` (terminal + lazygit), `sql.lua` (nvim-dbee SQL client + cmp-dbee via blink.compat; connections in
 `.config/nvim/dbee/connections.json` with secrets only as ``{{ env `VAR` }}`` templates), `noice.lua`, `lualine.lua`.
 
 nvim-treesitter is on the **`main` branch** (rewrite): `setup()` only takes `install_dir`; old options (`highlight`,

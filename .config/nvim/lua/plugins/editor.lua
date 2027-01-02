@@ -34,9 +34,37 @@ return {
 	-- Collection of small independent modules
 	{
 		'echasnovski/mini.nvim',
+		-- treesitter textobject queries (@function.outer, ...) used by the mini.ai specs below
+		dependencies = { 'nvim-treesitter/nvim-treesitter-textobjects' },
 		config = function()
 			-- Around/Inside textobjects, e.g. va), yinq, ci'
-			require('mini.ai').setup({ n_lines = 500 })
+			-- Treesitter-based ones are added here (not as separate keymaps) so they share mini.ai's
+			-- `a`/`i` prefixes and next/last variants: `vam` function, `dic` class body, `yanm` next function.
+			local ai = require('mini.ai')
+			local ts = ai.gen_spec.treesitter
+			-- select whole lines for the `a` variant (functions, classes)
+			local linewise = function(spec)
+				return function(ai_type, id, opts)
+					local regions = spec(ai_type, id, opts)
+					if ai_type == 'a' then
+						for _, r in ipairs(regions) do
+							r.vis_mode = 'V'
+						end
+					end
+					return regions
+				end
+			end
+			ai.setup({
+				n_lines = 500,
+				custom_textobjects = {
+					m = linewise(ts({ a = '@function.outer', i = '@function.inner' })), -- function / method definition
+					c = linewise(ts({ a = '@class.outer', i = '@class.inner' })), -- class / struct
+					i = ts({ a = '@conditional.outer', i = '@conditional.inner' }), -- if / conditional
+					o = ts({ a = '@loop.outer', i = '@loop.inner' }), -- loop (`l` is mini.ai's "last")
+					['='] = ts({ a = '@assignment.outer', i = '@assignment.rhs' }), -- assignment / right-hand side
+					['/'] = ts({ a = '@comment.outer', i = '@comment.inner' }), -- comment
+				},
+			})
 
 			-- Surroundings: gsaiw), gsd', gsr)'  (on `gs` so flash.nvim can use `s`)
 			require('mini.surround').setup({
