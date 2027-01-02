@@ -60,6 +60,13 @@ return {
 			stylua = {
 				prepend_args = { '--quote-style', 'ForceSingle' },
 			},
+			['google-java-format'] = {
+				-- Google style is always 2 spaces; use the 4-space AOSP variant when the buffer is indented by 4
+				-- (from the project's .editorconfig, or detected by guess-indent)
+				prepend_args = function(_, ctx)
+					return vim.bo[ctx.buf].shiftwidth == 4 and { '--aosp' } or {}
+				end,
+			},
 			custom_clang_format = {
 				command = 'clang-format',
 				args = {

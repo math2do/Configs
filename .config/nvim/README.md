@@ -504,7 +504,8 @@ Set up in `ftplugin/java.lua`, which runs when a `.java` file opens:
   The current jdtls build needs a **Java 25** runtime (installed via SDKMAN; see [quirks](#known-quirks)).
 - Loads the debug and test bundles from Mason, so `<leader>dc` / `<leader>dm` and DAP work (hot code replace: auto).
 - `<leader>ai` runs a code action (organize imports, generate getters, etc.).
-- Formats with **google-java-format** on save.
+- Formats with **google-java-format** on save: 4 spaces (`--aosp`) when the buffer's `shiftwidth` is 4 (from `.editorconfig` or
+  `guess-indent`), otherwise Google's 2 spaces. Lines wrap at 100 columns either way (not configurable).
 
 ### Helm only
 
